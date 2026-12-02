@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SyllabusPal: track every topic, ace every exam</title>
+<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
 <style>
 :root{
   --paper:#eef3ff; --grid:rgba(20,33,61,.07); --card:#ffffff; --card2:#f3f6ff;
@@ -12,9 +13,10 @@
   --blue:#3a86ff; --grape:#8b6cff; --pink:#ff6fb5; --teal:#2ec4b6;
   --on:#14213d; --stamp:#0b7a47;
   --r-lg:24px; --r-md:16px; --r-sm:12px;
-  --display:"Avenir Next","Arial Rounded MT Bold","Segoe UI Black","Arial Black",system-ui,sans-serif;
-  --body:"Avenir Next","Segoe UI","Helvetica Neue",system-ui,-apple-system,sans-serif;
-  --hand:"Bradley Hand","Noteworthy","Segoe Print","Chalkboard SE","Marker Felt","Comic Sans MS",cursive;
+  --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;
+  --display:"Avenir Next","Arial Rounded MT Bold","Segoe UI Black","Arial Black",system-ui,var(--emoji);
+  --body:"Avenir Next","Segoe UI","Helvetica Neue",system-ui,-apple-system,var(--emoji);
+  --hand:"Bradley Hand","Noteworthy","Segoe Print","Chalkboard SE","Marker Felt","Comic Sans MS",cursive,var(--emoji);
   color-scheme:light;
 }
 [data-theme="dark"]{
@@ -33,7 +35,7 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;font:16px/1.5 var(--body);color:var(--ink);min-height:100vh;
+  margin:0;font:16px/1.5 var(--body);font-variant-emoji:emoji;color:var(--ink);min-height:100vh;
   background-color:var(--paper);
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:28px 28px;
@@ -420,6 +422,188 @@ body.gated{overflow:hidden}
   .sk-flame{width:62px;height:62px;font-size:32px}
   .sk-num{font-size:38px}
 }
+
+/* ====== UPGRADE v2: Calendar/Planner, CT Mode, Notifications, Bulk Fix, Badges ====== */
+.nav{flex-wrap:nowrap;overflow-x:auto}
+.navbtn{white-space:nowrap}
+@media (max-width:760px){
+  .bottom-nav{padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+  .bottom-nav .navbtn{padding:5px 2px;font-size:11px}
+  .bottom-nav .navbtn span:first-child{font-size:18px}
+}
+
+/* Notification bar */
+.notif-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--card2);border:2px solid var(--bd);border-radius:16px;padding:12px 16px}
+.notif-info{display:flex;gap:10px;align-items:center;flex:1;min-width:220px}
+.notif-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toggle-btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--bd);border-radius:99px;padding:6px 14px;font-weight:900;font-size:13px;background:var(--card);box-shadow:2px 2px 0 var(--sh)}
+.toggle-btn.on{background:var(--green);color:var(--on)}
+.toggle-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--bd);background:var(--track)}
+.toggle-btn.on .toggle-dot{background:#fff}
+
+/* Bulk add fixed textarea (no auto-wrap until Enter) */
+.bulk-ta{white-space:pre!important;overflow-x:auto!important;overflow-y:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;tab-size:2}
+.bulk-ta.wrap-on{white-space:pre-wrap!important;overflow-x:hidden!important}
+.bulk-prev{margin-top:10px;border:2px dashed var(--bd);border-radius:12px;padding:10px 12px;background:var(--card2);max-height:170px;overflow:auto;display:grid;gap:6px}
+.bulk-prev-h{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.bulk-item{display:flex;gap:8px;align-items:flex-start;font-size:13px;background:var(--card);border:1.5px solid var(--bd);border-radius:9px;padding:5px 8px}
+.bulk-item b{color:var(--blue);flex:none}
+.bulk-item span{overflow-wrap:anywhere}
+
+/* Unit tags & Exam Ready */
+.u-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.utag{font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;border:1.5px solid var(--bd);background:var(--card2);display:inline-flex;align-items:center;gap:4px}
+.utag.rev{background:var(--yellow);color:var(--on)}
+.utag.ready{background:var(--grape);color:#fff}
+.stamp.ready{border-color:var(--grape);color:var(--grape);right:190px}
+@media (max-width:760px){.stamp.ready{right:126px;font-size:14px;padding:1px 8px}}
+.icon.recall-on{color:var(--teal);background:var(--card2);font-weight:900}
+
+/* Badge progress */
+.badge .b-prog{margin-top:6px;font-size:11px;font-weight:800;opacity:.85}
+.badge .b-mini-bar{height:6px;border-radius:99px;background:var(--track);border:1.5px solid var(--bd);overflow:hidden;margin-top:4px}
+.badge .b-mini-bar i{display:block;height:100%;background:var(--blue)}
+
+/* Calendar & Day Planner */
+.cal-layout{display:grid;gap:18px;grid-template-columns:1.35fr 1fr;align-items:start}
+@media (max-width:900px){.cal-layout{grid-template-columns:minmax(0,1fr)}}
+.cal-head{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.cal-title{font:900 22px var(--display)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-dow{text-align:center;font-size:12px;font-weight:900;color:var(--muted);padding-bottom:4px}
+.cal-cell{min-height:74px;border:2px solid var(--bd);border-radius:12px;background:var(--card2);padding:5px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;position:relative;transition:transform .06s}
+.cal-cell:hover{transform:translateY(-1px)}
+.cal-cell.other{opacity:.42;border-style:dashed}
+.cal-cell.today{background:rgba(255,217,61,.22);border-color:var(--bd)}
+.cal-cell.sel{outline:3px solid var(--blue);outline-offset:1px;background:var(--card)}
+.cal-dnum{font:900 13px/1 var(--display);display:flex;justify-content:space-between;align-items:center}
+.cal-dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}
+.cal-tag{font-size:10px;font-weight:900;line-height:1.1;padding:2px 4px;border-radius:5px;border:1.5px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cal-tag.ct{background:var(--orange);color:var(--on)}
+.cal-tag.exam{background:var(--red);color:var(--on)}
+.cal-tag.plan{background:var(--blue);color:#fff}
+.cal-tag.plan-done{background:var(--green);color:var(--on)}
+.cal-tag.rec{background:var(--teal);color:var(--on)}
+@media (max-width:560px){
+  .cal-cell{min-height:56px;padding:3px}
+  .cal-tag{font-size:9px;padding:1px 3px}
+}
+.plan-list{display:grid;gap:8px;margin:12px 0}
+.plan-row{display:flex;gap:9px;align-items:center;padding:9px 10px;border:2px solid var(--bd);border-radius:12px;background:var(--card2)}
+.plan-row.done .plan-txt{text-decoration:line-through;color:var(--muted)}
+.plan-txt{flex:1;min-width:0;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.plan-sub{display:block;font-size:12px;color:var(--muted);font-weight:600}
+
+/* CT / Exam Focus Mode Banner & Picker */
+.ct-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid var(--bd);border-radius:16px;background:var(--card);box-shadow:3px 3px 0 var(--sh)}
+.ct-banner{background:linear-gradient(135deg,var(--orange),var(--yellow));color:var(--on);border:2px solid var(--bd);border-radius:20px;box-shadow:5px 5px 0 var(--sh);padding:18px;display:grid;gap:12px}
+.ct-banner.exam-kind{background:linear-gradient(135deg,#ff6f91,var(--orange))}
+.ct-banner .btn{background:#fff;color:#14213d;border-color:#14213d}
+.ct-banner .btn.dark{background:#14213d;color:#fff}
+.ct-syl-box{border:2px solid var(--bd);border-radius:14px;padding:10px;background:var(--card2);max-height:38vh;overflow:auto;display:grid;gap:8px;margin-top:6px}
+.ct-u-block{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+.ct-u-head{display:flex;gap:8px;align-items:center;font-weight:900;font-size:14px}
+.ct-t-list{display:grid;gap:4px;padding-left:22px}
+.ct-t-item{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;cursor:pointer}
+.ct-u-head input,.ct-t-item input{width:17px;height:17px;accent-color:var(--blue);flex:none}
+.mode-tabs{display:flex;gap:4px;padding:4px;border:2px solid var(--bd);border-radius:12px;background:var(--card2);margin:10px 0}
+.mode-tabs button{flex:1;border:0;background:transparent;border-radius:8px;padding:7px 10px;font-weight:800;font-size:13px}
+.mode-tabs button.on{background:var(--yellow);color:var(--on);box-shadow:inset 0 0 0 2px var(--bd)}
+
+
+/* ====== UPGRADE v3: Weak Areas, Detailed Statistics, Auto Syllabus Extractor ====== */
+@media (max-width:760px){
+  .bottom-nav{padding:6px 2px calc(6px + env(safe-area-inset-bottom));gap:1px}
+  .bottom-nav .navbtn{padding:4px 1px;font-size:10px}
+  .bottom-nav .navbtn span:first-child{font-size:17px}
+}
+.modal.wide{max-width:680px}
+
+/* Weak toggle icon on topics & subjects */
+.icon.weak-on{color:var(--red);background:rgba(255,90,95,.16);font-weight:900}
+.btn.weak-on{background:var(--red);color:var(--on)}
+
+/* Weak Subjects & Weak Topics cards */
+.weak-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))}
+.weak-sub-card{background:var(--card2);border:2px solid var(--bd);border-left:8px solid var(--red);border-radius:16px;padding:14px;display:grid;gap:10px}
+.weak-sub-card.warn-lvl{border-left-color:var(--orange)}
+.weak-sub-card.ok-lvl{border-left-color:var(--green)}
+.health-pill{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--bd);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:900}
+.health-pill.crit{background:var(--red);color:var(--on)}
+.health-pill.warn{background:var(--orange);color:var(--on)}
+.health-pill.good{background:var(--yellow);color:var(--on)}
+.health-pill.strong{background:var(--lime);color:var(--on)}
+.weak-reasons{display:flex;gap:6px;flex-wrap:wrap}
+.wtag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;border:1.5px solid var(--bd);background:var(--card)}
+.wtag.r{background:rgba(255,90,95,.2);color:var(--ink)}
+.wtag.y{background:rgba(255,217,61,.3);color:var(--ink)}
+.wtag.o{background:rgba(255,159,28,.22);color:var(--ink)}
+.weak-topic-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:2px solid var(--bd);border-radius:14px;background:var(--card2)}
+.weak-topic-row .wt-main{flex:1;min-width:170px}
+.weak-topic-row .wt-main b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.weak-topic-row .wt-main small{color:var(--muted);font-size:12px}
+.wt-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* Detailed Statistics */
+.kpi-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--bd);border-radius:16px;box-shadow:3px 3px 0 var(--sh);padding:14px;display:grid;gap:4px}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--muted)}
+.kpi-val{font:900 28px/1.05 var(--display);letter-spacing:-.02em}
+.kpi-sub{font-size:12px;color:var(--muted);font-weight:600}
+
+.trend-chart{display:grid;gap:4px;align-items:end;height:170px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.trend-col{display:grid;grid-template-rows:16px 1fr 18px;height:100%;text-align:center;min-width:14px}
+.trend-v{font-size:10px;font-weight:800;color:var(--muted)}
+.trend-b{display:flex;align-items:flex-end;justify-content:center}
+.trend-b i{display:block;width:100%;max-width:26px;border:1.5px solid var(--bd);border-bottom:0;border-radius:6px 6px 0 0;background:var(--blue);transition:height .4s}
+.trend-b i.z{border:0;height:0}
+.trend-col.today .trend-b i{background:var(--pink)}
+.trend-col.focus-mode .trend-b i{background:var(--teal)}
+.trend-col.today.focus-mode .trend-b i{background:var(--orange)}
+.trend-l{font-size:10px;color:var(--muted);font-weight:700}
+
+.stack-bar{display:flex;height:26px;border:2px solid var(--bd);border-radius:99px;overflow:hidden;background:var(--track);margin:8px 0 12px}
+.stack-bar span{display:block;height:100%;transition:width .6s}
+.diff-rows{display:grid;gap:10px}
+.diff-row{display:grid;gap:5px}
+.diff-row-h{display:flex;justify-content:space-between;font-size:13px;font-weight:800}
+
+.stat-table-wrap{overflow-x:auto;margin-top:8px}
+.stat-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:620px}
+.stat-tbl th{text-align:left;padding:9px 10px;border-bottom:2px solid var(--bd);font-weight:900;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.stat-tbl td{padding:10px;border-bottom:1.5px dashed var(--bd);vertical-align:middle}
+.stat-tbl tr:last-child td{border-bottom:0}
+.stat-tbl tr:hover td{background:var(--card2)}
+
+/* Auto-Extract Syllabus Modal */
+.ext-drop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:2px dashed var(--bd);border-radius:14px;background:var(--card2);margin:8px 0}
+.ext-prev{display:grid;gap:10px;max-height:36vh;overflow:auto;padding:4px 2px;margin-top:10px}
+.ext-unit{border:2px solid var(--bd);border-radius:14px;background:var(--card2);padding:10px 12px;display:grid;gap:8px}
+.ext-unit-h{display:flex;gap:8px;align-items:center}
+.ext-unit-h input{flex:1;padding:6px 10px;border:2px solid var(--bd);border-radius:9px;background:var(--card);font-weight:800;font-size:14px}
+.ext-chips{display:flex;gap:6px;flex-wrap:wrap}
+.ext-chip{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--bd);border-radius:10px;padding:4px 8px;background:var(--card);font-size:12px;font-weight:700;max-width:100%}
+.ext-chip span{overflow-wrap:anywhere}
+.ext-chip button{border:0;background:transparent;color:var(--red);font-weight:900;padding:0 2px;line-height:1;font-size:14px}
+.ext-summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+
+/* Force crisp color rendering & prevent faux-bold distortion on emojis */
+.logo-mark,.icon-btn,.stat .ico,.sc-top .em,.li .em,.b-ico,.emoji-badge,.big-emoji,.rc-em,.sk-flame,.snd span,.pick,.navbtn span:first-child{
+  font-family:var(--emoji);
+  font-weight:400;
+  font-style:normal;
+  font-variant-emoji:emoji;
+  line-height:1;
+}
+img.emoji{
+  height:1.15em;
+  width:1.15em;
+  margin:0 .05em 0 .1em;
+  vertical-align:-0.18em;
+  display:inline-block;
+  pointer-events:none;
+}
 </style>
 </head>
 <body>
@@ -433,6 +617,8 @@ body.gated{overflow:hidden}
       <button class="navbtn" data-action="nav" data-view="dashboard"><span>🏠</span><span>Home</span></button>
       <button class="navbtn" data-action="nav" data-view="tracker"><span>✅</span><span>Tracker</span></button>
       <button class="navbtn" data-action="nav" data-view="recall"><span>🧠</span><span>Recall</span><b class="nbadge" data-recall-badge hidden></b></button>
+      <button class="navbtn" data-action="nav" data-view="calendar"><span>📅</span><span>Plan</span></button>
+      <button class="navbtn" data-action="nav" data-view="stats"><span>📊</span><span>Stats</span></button>
       <button class="navbtn" data-action="nav" data-view="focus"><span>⏱️</span><span>Focus</span></button>
     </nav>
     <div class="top-r">
@@ -452,7 +638,9 @@ body.gated{overflow:hidden}
 <nav class="bottom-nav" aria-label="Main">
   <button class="navbtn" data-action="nav" data-view="dashboard"><span>🏠</span><span>Home</span></button>
   <button class="navbtn" data-action="nav" data-view="tracker"><span>✅</span><span>Tracker</span></button>
-      <button class="navbtn" data-action="nav" data-view="recall"><span>🧠</span><span>Recall</span><b class="nbadge" data-recall-badge hidden></b></button>
+  <button class="navbtn" data-action="nav" data-view="recall"><span>🧠</span><span>Recall</span><b class="nbadge" data-recall-badge hidden></b></button>
+  <button class="navbtn" data-action="nav" data-view="calendar"><span>📅</span><span>Plan</span></button>
+  <button class="navbtn" data-action="nav" data-view="stats"><span>📊</span><span>Stats</span></button>
   <button class="navbtn" data-action="nav" data-view="focus"><span>⏱️</span><span>Focus</span></button>
 </nav>
 
@@ -489,7 +677,16 @@ function save(skipCloud){
     window.__syncToFirebase(state);
   }
 }
-const defaults=()=>({v:1,name:'',theme:null,subjects:[],mins:{},sess:{},badges:{},active:null,pomo:{focus:25,short:5,long:15},recall:[],checkins:{},sound:{id:'bell',vol:70,repeat:2},updatedAt:0});
+const defaults=()=>({
+  v:2,name:'',theme:null,subjects:[],mins:{},sess:{},badges:{},active:null,
+  pomo:{focus:25,short:5,long:15},recall:[],checkins:{},
+  sound:{id:'bell',vol:70,repeat:2},
+  recallNotif:{enabled:false,time:'09:00',lastSent:''},
+  plan:{},
+  exams:[],
+  stats:{perfectRecalls:0,planDone:0,earlyLate:0},
+  updatedAt:0
+});
 let state=Object.assign(defaults(),readStore()||{});
 function normalizeState(st){
   st=Object.assign(defaults(),st||{});
@@ -497,14 +694,18 @@ function normalizeState(st){
   ['mins','sess','badges'].forEach(k=>{if(!st[k]||typeof st[k]!=='object')st[k]={};});
   if(!Array.isArray(st.subjects))st.subjects=[];
   st.subjects.forEach(s=>{
+    s.weak=!!s.weak;
     if(!Array.isArray(s.units))s.units=[];
     s.units.forEach(u=>{
       if(!Array.isArray(u.topics))u.topics=[];
+      u.revised=!!u.revised;
+      u.examReady=!!u.examReady;
       u.topics.forEach(t=>{
         if(typeof t.status!=='number'){
           t.status=t.done?3:0;
         }
         t.done=(t.status===3);
+        t.weak=!!t.weak;
       });
     });
   });
@@ -514,14 +715,46 @@ function normalizeState(st){
   st.sound.vol=Math.min(100,Math.max(10,+st.sound.vol||70));
   st.sound.repeat=Math.min(5,Math.max(1,parseInt(st.sound.repeat,10)||2));
   if(typeof st.sound.id!=='string')st.sound.id='bell';
+  st.recallNotif=Object.assign({enabled:false,time:'09:00',lastSent:''},st.recallNotif||{});
+  st.recallNotif.enabled=!!st.recallNotif.enabled;
+  if(!/^\d{2}:\d{2}$/.test(st.recallNotif.time||''))st.recallNotif.time='09:00';
+  if(!st.plan||typeof st.plan!=='object'||Array.isArray(st.plan))st.plan={};
+  Object.keys(st.plan).forEach(k=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!Array.isArray(st.plan[k]))delete st.plan[k];
+    else st.plan[k]=st.plan[k].filter(it=>it&&it.id&&it.text);
+  });
+  if(!Array.isArray(st.exams))st.exams=[];
+  st.exams=st.exams.filter(ex=>ex&&ex.id&&/^\d{4}-\d{2}-\d{2}$/.test(ex.date||'')&&st.subjects.some(s=>s.id===ex.s));
+  st.exams.forEach(ex=>{
+    ex.type=ex.type==='exam'?'exam':'ct';
+    if(!Array.isArray(ex.unitIds))ex.unitIds=[];
+    if(!Array.isArray(ex.topicIds))ex.topicIds=[];
+  });
+  st.stats=Object.assign({perfectRecalls:0,planDone:0,earlyLate:0},st.stats||{});
   if(!Array.isArray(st.recall))st.recall=[];
-  st.recall=st.recall.filter(r=>r&&r.id&&/^\d{4}-\d{2}-\d{2}$/.test(r.start||'')&&st.subjects.some(s=>s.id===r.s&&s.units.some(u=>u.id===r.u)));
-  st.recall.forEach(r=>{if(!r.done||typeof r.done!=='object')r.done={};if(!r.round)r.round=1;});
+  st.recall=st.recall.filter(r=>{
+    if(!r||!r.id||!/^\d{4}-\d{2}-\d{2}$/.test(r.start||''))return false;
+    const s=st.subjects.find(x=>x.id===r.s);if(!s)return false;
+    const u=s.units.find(x=>x.id===r.u);if(!u)return false;
+    if(r.type==='topic'||r.t){
+      r.type='topic';
+      return u.topics.some(t=>t.id===r.t);
+    }
+    r.type='unit';
+    return true;
+  });
+  st.recall.forEach(r=>{if(!r.done||typeof r.done!=='object')r.done={};if(!r.round)r.round=1;if(!r.type)r.type='unit';});
   return st;
 }
 state=normalizeState(state);
 
-const ui={view:'dashboard',filter:'all',q:'',prev:{},modal:null,focusSel:null,pop:null,popUnit:null};
+const nowD=new Date();
+const ui={
+  view:'dashboard',filter:'all',q:'',prev:{},modal:null,focusSel:null,pop:null,popUnit:null,
+  calYear:nowD.getFullYear(),calMonth:nowD.getMonth(),calSel:dayKey(nowD),
+  ctFilter:null,
+  statsRange:14,statsMetric:'topics',weakFilter:'all',weakSubj:'all'
+};
 
 /* ---------- data model ---------- */
 const EMOJIS=['📚','💻','⚡','🧪','📐','🧠','🔬','🎨','📊','🌍','⚙️','📖','🧮','🔭','💡','🚀'];
@@ -536,12 +769,12 @@ const STATUS_META={
 function mkTopic(t){
   if(typeof t==='string')t={text:t};
   const status=typeof t.status==='number'?t.status:(t.done?3:0);
-  return{id:uid(),text:t.text,done:status===3,doneAt:status===3?Date.now():null,star:!!t.star,diff:t.diff||0,status};
+  return{id:uid(),text:t.text,done:status===3,doneAt:status===3?Date.now():null,star:!!t.star,diff:t.diff||0,status,weak:!!t.weak};
 }
 function makeSubject(o){
   const units=(o.units&&o.units.length?o.units:Array.from({length:5},(_,i)=>({name:'Unit '+(i+1),topics:[]})));
-  return{id:uid(),name:o.name,emoji:o.emoji,color:o.color,exam:o.exam||'',
-    units:units.map(u=>({id:uid(),name:u.name,collapsed:false,topics:(u.topics||[]).map(mkTopic)}))};
+  return{id:uid(),name:o.name,emoji:o.emoji,color:o.color,exam:o.exam||'',weak:!!o.weak,
+    units:units.map(u=>({id:uid(),name:u.name,collapsed:false,revised:false,examReady:false,topics:(u.topics||[]).map(mkTopic)}))};
 }
 const getSubject=id=>state.subjects.find(s=>s.id===id);
 const activeSubject=()=>getSubject(state.active)||state.subjects[0];
@@ -575,6 +808,7 @@ function activeDays(){
   state.subjects.forEach(s=>s.units.forEach(u=>u.topics.forEach(t=>{if(t.done&&t.doneAt)set.add(dayKey(t.doneAt));})));
   Object.keys(state.checkins||{}).forEach(k=>set.add(k));
   (state.recall||[]).forEach(r=>Object.values(r.done||{}).concat(r.past||[]).forEach(ts=>set.add(dayKey(ts))));
+  Object.keys(state.plan||{}).forEach(k=>{if((state.plan[k]||[]).some(it=>it.done))set.add(k);});
   return set;
 }
 function streak(){
@@ -633,28 +867,82 @@ function pace(s){
   return `About ${need} topic${need!==1?'s':''} a day to finish in time`;
 }
 
-/* ---------- badges ---------- */
+/* ---------- badges & achievements ---------- */
 const BADGES=[
-  {id:'first',ico:'🌱',name:'First step',desc:'Complete your first topic',c:'#8ad94b',test:c=>c.done>=1},
-  {id:'ten',ico:'🚀',name:'On a roll',desc:'Complete 10 topics',c:'#ff9f1c',test:c=>c.done>=10},
-  {id:'fifty',ico:'⭐',name:'Unstoppable',desc:'Complete 50 topics',c:'#ffd93d',test:c=>c.done>=50},
-  {id:'hundred',ico:'💯',name:'Century',desc:'Complete 100 topics',c:'#ff6fb5',test:c=>c.done>=100},
-  {id:'unit',ico:'🏆',name:'Unit crusher',desc:'Finish every topic in a unit',c:'#2ec4b6',test:c=>c.unitsDone>=1},
-  {id:'subject',ico:'👑',name:'Subject slayer',desc:'Finish a whole subject',c:'#8b6cff',test:c=>c.subjectsDone>=1},
-  {id:'half',ico:'🎯',name:'Halfway hero',desc:'Reach 50% overall coverage',c:'#3a86ff',test:c=>c.overall>=50},
-  {id:'streak3',ico:'🔥',name:'Three in a row',desc:'Study 3 days in a row',c:'#ff9f1c',test:c=>c.streak>=3},
-  {id:'streak7',ico:'⚡',name:'Week warrior',desc:'Study 7 days in a row',c:'#ff5a5f',test:c=>c.streak>=7},
-  {id:'focus',ico:'🎧',name:'Deep focus',desc:'Log 100 focus minutes',c:'#2ec4b6',test:c=>c.mins>=100},
-  {id:'streak14',ico:'🌟',name:'Fortnight fighter',desc:'Study 14 days in a row',c:'#ff6fb5',test:c=>c.streak>=14},
-  {id:'streak30',ico:'🏅',name:'Month master',desc:'Study 30 days in a row',c:'#8b6cff',test:c=>c.streak>=30},
-  {id:'recall1',ico:'🧠',name:'Memory builder',desc:'Finish your first recall day',c:'#ffd93d',test:c=>c.recalls>=1},
-  {id:'recall30',ico:'🎓',name:'Locked in',desc:'Finish all 5 recall days for a unit',c:'#22b573',test:c=>c.mastered>=1}
+  // Core milestones
+  {id:'first',ico:'🌱',name:'First step',desc:'Complete your first topic',c:'#8ad94b',test:c=>c.done>=1,prog:c=>[c.done,1,'topics']},
+  {id:'ten',ico:'🚀',name:'On a roll',desc:'Complete 10 topics',c:'#ff9f1c',test:c=>c.done>=10,prog:c=>[c.done,10,'topics']},
+  {id:'fifty',ico:'⭐',name:'Unstoppable',desc:'Complete 50 topics',c:'#ffd93d',test:c=>c.done>=50,prog:c=>[c.done,50,'topics']},
+  {id:'hundred',ico:'💯',name:'Century',desc:'Complete 100 topics',c:'#ff6fb5',test:c=>c.done>=100,prog:c=>[c.done,100,'topics']},
+  {id:'unit',ico:'🏆',name:'Unit crusher',desc:'Finish every topic in a unit',c:'#2ec4b6',test:c=>c.unitsDone>=1,prog:c=>[c.unitsDone,1,'units']},
+  {id:'subject',ico:'🎖️',name:'Subject slayer',desc:'Finish a whole subject',c:'#8b6cff',test:c=>c.subjectsDone>=1,prog:c=>[c.subjectsDone,1,'subjects']},
+  {id:'half',ico:'🎯',name:'Halfway hero',desc:'Reach 50% overall coverage',c:'#3a86ff',test:c=>c.overall>=50,prog:c=>[c.overall,50,'%']},
+
+  // User-requested elite achievements
+  {id:'superman_sem',ico:'🦸',name:'Superman of Semester',desc:'Complete 100% of the whole semester syllabus',c:'#ff5a5f',test:c=>c.total>0&&c.overall>=100,prog:c=>[c.overall,100,'%']},
+  {id:'ultra',ico:'⚡',name:'Ultra',desc:'Revise every single unit in your syllabus',c:'#ffd93d',test:c=>c.totalUnits>0&&c.unitsRevised>=c.totalUnits,prog:c=>[c.unitsRevised,Math.max(1,c.totalUnits),'units revised']},
+  {id:'legend',ico:'👑',name:'Legend',desc:'Get a unit 100% Exam Ready',c:'#8b6cff',test:c=>c.unitsExamReady>=1,prog:c=>[c.unitsExamReady,1,'exam ready']},
+  {id:'focus10k',ico:'🔥',name:'10,000 Min Focus',desc:'Log 10,000 minutes of deep focus',c:'#ff9f1c',test:c=>c.mins>=10000,prog:c=>[c.mins,10000,'min']},
+  {id:'recall100',ico:'🧠',name:'100 Active Recalls',desc:'Finish 100 active recall sessions',c:'#2ec4b6',test:c=>c.recalls>=100,prog:c=>[c.recalls,100,'recalls']},
+
+  // Streaks
+  {id:'streak3',ico:'🔥',name:'Three in a row',desc:'Study 3 days in a row',c:'#ff9f1c',test:c=>c.streak>=3,prog:c=>[c.streak,3,'days']},
+  {id:'streak7',ico:'⚡',name:'Week warrior',desc:'Study 7 days in a row',c:'#ff5a5f',test:c=>c.streak>=7,prog:c=>[c.streak,7,'days']},
+  {id:'streak14',ico:'🌟',name:'Fortnight fighter',desc:'Study 14 days in a row',c:'#ff6fb5',test:c=>c.streak>=14,prog:c=>[c.streak,14,'days']},
+  {id:'streak30',ico:'🏅',name:'Month master',desc:'Study 30 days in a row',c:'#8b6cff',test:c=>c.streak>=30,prog:c=>[c.streak,30,'days']},
+  {id:'streak60',ico:'🛡️',name:'Iron Discipline',desc:'Study 60 days in a row',c:'#3a86ff',test:c=>c.streak>=60,prog:c=>[c.streak,60,'days']},
+  {id:'streak100',ico:'💎',name:'100-Day Immortal',desc:'Study 100 days in a row',c:'#22b573',test:c=>c.streak>=100,prog:c=>[c.streak,100,'days']},
+
+  // Focus & Recall stepping stones + Planner & CT achievements
+  {id:'focus',ico:'🎧',name:'Deep focus',desc:'Log 100 focus minutes',c:'#2ec4b6',test:c=>c.mins>=100,prog:c=>[c.mins,100,'min']},
+  {id:'focus1k',ico:'⏱️',name:'Focus Titan (1K)',desc:'Log 1,000 focus minutes',c:'#3a86ff',test:c=>c.mins>=1000,prog:c=>[c.mins,1000,'min']},
+  {id:'focus5k',ico:'🌌',name:'Focus Galaxy (5K)',desc:'Log 5,000 focus minutes',c:'#8b6cff',test:c=>c.mins>=5000,prog:c=>[c.mins,5000,'min']},
+  {id:'recall1',ico:'💡',name:'Memory builder',desc:'Finish your first recall check',c:'#ffd93d',test:c=>c.recalls>=1,prog:c=>[c.recalls,1,'recalls']},
+  {id:'recall25',ico:'🧬',name:'Synapse Master',desc:'Finish 25 active recall sessions',c:'#ff6fb5',test:c=>c.recalls>=25,prog:c=>[c.recalls,25,'recalls']},
+  {id:'recall30',ico:'🎓',name:'Locked in',desc:'Finish all 5 recall days for an item',c:'#22b573',test:c=>c.mastered>=1,prog:c=>[c.mastered,1,'locked']},
+  {id:'perfect_rec',ico:'✨',name:'Flawless Recall',desc:'Score 100% remembered in a recall session',c:'#ffd93d',test:c=>c.perfectRecalls>=1,prog:c=>[c.perfectRecalls,1,'perfect']},
+  {id:'legend5',ico:'🦁',name:'Exam Ready Squad',desc:'Make 5 units Exam Ready',c:'#ff9f1c',test:c=>c.unitsExamReady>=5,prog:c=>[c.unitsExamReady,5,'units']},
+  {id:'planner10',ico:'🗓️',name:'Master Planner',desc:'Complete 10 tasks from your Day Planner',c:'#3a86ff',test:c=>c.planDone>=10,prog:c=>[c.planDone,10,'tasks']},
+  {id:'ct_crusher',ico:'📝',name:'CT Crusher',desc:'Reach 100% syllabus coverage for a CT or Exam',c:'#8ad94b',test:c=>c.ctDone>=1,prog:c=>[c.ctDone,1,'CT/Exam']},
+  {id:'multi_subj',ico:'📚',name:'Semester Scholar',desc:'Track 4 or more subjects at once',c:'#2ec4b6',test:c=>c.subjectsCount>=4,prog:c=>[c.subjectsCount,4,'subjects']},
+  {id:'early_late',ico:'🦉',name:'Grind Hours',desc:'Log focus or recall before 7 AM or after 11 PM',c:'#8b6cff',test:c=>c.earlyLate>=1,prog:c=>[c.earlyLate,1,'sessions']}
 ];
+function checkGrindHour(){
+  const h=new Date().getHours();
+  if(h<7||h>=23){state.stats.earlyLate=(state.stats.earlyLate||0)+1;}
+}
 function badgeCtx(){
   const ss=state.subjects.map(sStats);
-  return{done:ss.reduce((a,x)=>a+x.done,0),unitsDone:ss.reduce((a,x)=>a+x.unitsDone,0),
-    subjectsDone:ss.filter(x=>x.pct===100).length,overall:overall().pct,streak:streak(),
-    mins:Object.values(state.mins).reduce((a,b)=>a+b,0),recalls:recallStats().checks,mastered:recallStats().mastered};
+  const allU=state.subjects.flatMap(s=>s.units);
+  const o=overall();
+  let planDone=state.stats.planDone||0;
+  let actualPlanDone=0;
+  Object.values(state.plan||{}).forEach(arr=>arr.forEach(it=>{if(it.done)actualPlanDone++;}));
+  planDone=Math.max(planDone,actualPlanDone);
+  let ctDone=0;
+  (state.exams||[]).forEach(ex=>{
+    const st=examProgress(ex);
+    if(st.total>0&&st.pct===100)ctDone++;
+  });
+  return{
+    total:o.total,
+    done:ss.reduce((a,x)=>a+x.done,0),
+    totalUnits:allU.length,
+    unitsDone:ss.reduce((a,x)=>a+x.unitsDone,0),
+    unitsRevised:allU.filter(u=>u.revised).length,
+    unitsExamReady:allU.filter(u=>u.examReady).length,
+    subjectsCount:state.subjects.length,
+    subjectsDone:ss.filter(x=>x.total>0&&x.pct===100).length,
+    overall:o.pct,
+    streak:streak(),
+    mins:Object.values(state.mins).reduce((a,b)=>a+b,0),
+    recalls:recallStats().checks,
+    mastered:recallStats().mastered,
+    perfectRecalls:state.stats.perfectRecalls||0,
+    planDone,
+    ctDone,
+    earlyLate:state.stats.earlyLate||0
+  };
 }
 function checkBadges(silent){
   const c=badgeCtx();let changed=false;
@@ -670,7 +958,7 @@ const QUOTES=["Small progress is still progress.","You don't need to be perfect,
 function emptyState(){
   return `<div class="card empty"><div class="big-emoji">🎒</div><h2>Let's set up your semester</h2>
   <p>Add a subject, split it into units, list the topics, then tick them off as you study. Your progress bars fill up as you go.</p>
-  <div class="row" style="justify-content:center"><button class="btn primary" data-action="new-subject">Add my first subject</button><button class="btn" data-action="sample">Try with sample subjects</button></div></div>`;
+  <div class="row" style="justify-content:center"><button class="btn primary" data-action="auto-extract">✨ Auto-Extract Syllabus</button><button class="btn" data-action="new-subject">Add subject manually</button><button class="btn" data-action="sample">Try with sample subjects</button></div></div>`;
 }
 
 function vDash(){
@@ -698,7 +986,7 @@ function vDash(){
       <div class="sc-top"><span class="em">${s.emoji}</span><div class="grow"><b>${esc(s.name)}</b><small>${st.done} of ${st.total} green · ${st.revise} revise · ${st.learnAgain} relearn</small></div><span class="pctb" style="background:${tone(st.pct)}">${st.pct}%</span></div>
       ${bar('dc-'+s.id,st.pct)}
       <div class="minisegs" style="--n:${s.units.length}">${st.us.map((x,i)=>`<i title="Unit ${i+1}: ${x.pct}%" style="${x.total?'background:'+tone(x.pct):''}"></i>`).join('')}</div>
-      <div class="row">${examChip(s)||'<span class="chip">No exam date set</span>'}${st.revise?`<span class="chip yellow">🟡 ${st.revise} to revise</span>`:''}${st.learnAgain?`<span class="chip red">🔴 ${st.learnAgain} learn again</span>`:''}</div>
+      <div class="row">${s.weak?'<span class="chip red">⚠️ Weak subject</span>':''}${examChip(s)||'<span class="chip">No exam date set</span>'}${st.revise?`<span class="chip yellow">🟡 ${st.revise} to revise</span>`:''}${st.learnAgain?`<span class="chip red">🔴 ${st.learnAgain} learn again</span>`:''}</div>
     </div>`;
   }).join('');
 
@@ -727,11 +1015,40 @@ function vDash(){
   attn.sort((p,q)=>((p.x.total===0)-(q.x.total===0))||(p.x.pct-q.x.pct));
   const attnHtml=attn.length?attn.slice(0,4).map(e=>`<div class="li" role="button" tabindex="0" data-action="goto" data-s="${e.s.id}" data-u="${e.u.id}" style="cursor:pointer"><span class="em">${e.s.emoji}</span><div class="grow"><b>${esc(e.u.name)}</b><small>${esc(e.s.name)}, ${e.x.total?e.x.done+' of '+e.x.total+' topics done':'no topics added yet'}</small></div><span class="pctb" style="background:${e.x.total?tone(e.x.pct):'var(--card)'}">${e.x.pct}%</span></div>`).join(''):'<div class="li"><span class="em">🎉</span><div><b>Everything is covered</b><small>Use Revise All to start your exam revision pass.</small></div></div>';
 
-  const exams=subs.filter(s=>s.exam).map(s=>({s,d:daysTo(s.exam)})).sort((p,q)=>p.d-q.d);
-  const examHtml=exams.length?exams.map(e=>`<div class="li"><span class="em">${e.s.emoji}</span><div class="grow"><b>${esc(e.s.name)}</b><small>${e.d<0?'Exam date has passed':pace(e.s)}</small></div>${examChip(e.s)}</div>`).join(''):'<div class="li"><span class="em">📅</span><div><b>No exam dates yet</b><small>Edit a subject and add its exam date to see a daily target.</small></div></div>';
+  const calExams=(state.exams||[]).map(ex=>{
+    const s=getSubject(ex.s);if(!s)return null;
+    return{ex,s,d:daysTo(ex.date),st:examProgress(ex)};
+  }).filter(Boolean).sort((p,q)=>p.d-q.d);
+  const legacyExams=subs.filter(s=>s.exam).map(s=>({s,d:daysTo(s.exam)})).sort((p,q)=>p.d-q.d);
+  let examHtml='';
+  if(calExams.length){
+    examHtml+=calExams.slice(0,5).map(e=>{
+      const cls=e.d<0?'':e.d<=5?'red':e.d<=14?'orange':'green';
+      const dTxt=e.d<0?'Passed':e.d===0?'Today!':e.d+'d left';
+      return `<div class="li"><span class="em">${e.ex.type==='exam'?'🎓':'📝'}</span><div class="grow"><b>${esc(e.ex.title)} · ${esc(e.s.name)}</b><small>${fmtDay(e.ex.date)} · ${e.st.total?e.st.done+'/'+e.st.total+' topics ('+e.st.pct+'%)':'No syllabus selected'}</small></div><span class="chip ${cls}">${dTxt}</span><button class="btn sm primary" data-action="study-ct" data-ex="${e.ex.id}">Study</button></div>`;
+    }).join('');
+  }
+  if(legacyExams.length){
+    examHtml+=legacyExams.map(e=>`<div class="li"><span class="em">${e.s.emoji}</span><div class="grow"><b>${esc(e.s.name)} (Exam)</b><small>${e.d<0?'Exam date has passed':pace(e.s)}</small></div>${examChip(e.s)}</div>`).join('');
+  }
+  if(!examHtml){
+    examHtml='<div class="li"><span class="em">📅</span><div class="grow"><b>No CTs or exams scheduled yet</b><small>Open Plan to add a CT or Exam with its syllabus.</small></div><button class="btn sm primary" data-action="exam-new">+ Add CT/Exam</button></div>';
+  }
 
+  const bctx=badgeCtx();
   const earned=BADGES.filter(b=>state.badges[b.id]).length;
-  const badges=BADGES.map(b=>state.badges[b.id]?`<div class="badge" style="--bg-c:${b.c}"><div class="b-ico">${b.ico}</div><b>${b.name}</b><small>${b.desc}</small></div>`:`<div class="badge locked"><div class="b-ico">${b.ico}</div><b>${b.name}</b><small>${b.desc}</small></div>`).join('');
+  const badges=BADGES.map(b=>{
+    if(state.badges[b.id]){
+      return `<div class="badge" style="--bg-c:${b.c}"><div class="b-ico">${b.ico}</div><b>${b.name}</b><small>${b.desc}</small></div>`;
+    }
+    let pr='';
+    if(b.prog){
+      const [cur,goal,unit]=b.prog(bctx);
+      const pct=Math.min(100,Math.round((Math.max(0,cur)/Math.max(1,goal))*100));
+      pr=`<div class="b-prog">${Math.min(cur,goal).toLocaleString()} / ${goal.toLocaleString()} ${unit}</div><div class="b-mini-bar"><i style="width:${pct}%"></i></div>`;
+    }
+    return `<div class="badge locked"><div class="b-ico">${b.ico}</div><b>${b.name}</b><small>${b.desc}</small>${pr}</div>`;
+  }).join('');
 
   const q=QUOTES[Math.floor(Date.now()/DAY)%QUOTES.length];
 
@@ -752,6 +1069,7 @@ function vDash(){
   </section>
 
   <section class="cols">${streakCard()}${recallDueCard()}</section>
+  ${todayPlanCard()}
 
   <section class="stats">
     ${stat('📚','#3a86ff',subs.length,'subjects')}
@@ -762,7 +1080,9 @@ function vDash(){
     ${stat('⏱️','#2ec4b6',Object.values(state.mins).reduce((a,b)=>a+b,0),'focus min')}
   </section>
 
-  <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:24px">Your subjects</h2><button class="btn sm" data-action="new-subject">Add subject</button></div><div class="subj-grid">${subjCards}</div></section>
+  ${weakOverviewCard()}
+
+  <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:24px">Your subjects</h2><div class="row"><button class="btn sm primary" data-action="auto-extract">✨ Auto-Extract Syllabus</button><button class="btn sm" data-action="new-subject">+ Add subject</button></div></div><div class="subj-grid">${subjCards}</div></section>
 
   <section class="cols">
     <div class="card"><h2>Topics finished this week</h2>${wk}</div>
@@ -785,7 +1105,8 @@ function vDash(){
 function topicRow(t,u){
   const st=t.status||0;
   const meta=STATUS_META[st]||STATUS_META[0];
-  return `<div class="topic ${t.done?'done':''}" data-t="${t.id}" data-u="${u.id}" data-text="${esc(t.text.toLowerCase())}" data-star="${t.star?1:0}" data-done="${t.done?1:0}" data-status="${st}">
+  const trc=activeRecallForTopic(t.id);
+  return `<div class="topic ${t.done?'done':''}" data-t="${t.id}" data-u="${u.id}" data-text="${esc(t.text.toLowerCase())}" data-star="${t.star?1:0}" data-done="${t.done?1:0}" data-status="${st}" data-weak="${(t.weak||st===1||(t.diff===3&&!t.done))?1:0}">
     <button class="chk ${ui.pop===t.id?'pop':''}" role="checkbox" aria-checked="${t.done}" aria-label="Mark complete: ${esc(t.text)}" data-action="toggle-topic">${CHECK}</button>
     <span class="t" data-action="toggle-topic">
       <span class="status-dot ${meta.dot}" title="${meta.label}"></span>
@@ -798,42 +1119,56 @@ function topicRow(t,u){
       ${st>0?`<span class="status-lbl s${st}">${meta.short}</span>`:''}
     </div>
     <button class="diffbtn d${t.diff}" data-action="cycle-diff" title="Tap to set difficulty">${['level','Easy','Medium','Hard'][t.diff]}</button>
+    <button class="icon ${t.weak?'weak-on':''}" data-action="toggle-weak-topic" title="${t.weak?'Weak topic (tap to unmark)':'Mark as weak topic'}" aria-label="Mark as weak topic">⚠️</button>
+    <button class="icon ${trc?'recall-on':''}" data-action="recall-add-topic" title="${trc?'Already in Active Recall (tap to open Recall)':'Add this topic to Active Recall'}" aria-label="Add topic to Active Recall">🧠</button>
     <button class="icon ${t.star?'on':''}" data-action="star" title="Mark as important" aria-label="Mark as important">${t.star?'★':'☆'}</button>
     <button class="icon" data-action="edit-topic" title="Edit" aria-label="Edit topic">✏️</button>
     <button class="icon" data-action="del-topic" title="Delete" aria-label="Delete topic">🗑️</button>
   </div>`;
 }
 
-function unitCard(s,u,i){
-  const x=uStats(u),open=!u.collapsed,c=tone(x.pct);
+function unitCard(s,u,i,ctExam){
+  const visTopics=ctExam?u.topics.filter(t=>isTopicInExam(ctExam,u,t)):u.topics;
+  const total=visTopics.length;
+  const done=visTopics.filter(t=>t.done||t.status===3).length;
+  const learnAgain=visTopics.filter(t=>t.status===1).length;
+  const revise=visTopics.filter(t=>t.status===2).length;
+  const pct=total?toPct(done/total):0;
+  const open=ctExam?true:!u.collapsed,c=tone(pct);
   const rc=activeRecallFor(u.id),rn=rc?recallInfo(rc).next:null;
-  const recallBtn=rc?`<button type="button" class="btn sm" data-action="nav" data-view="recall" title="Open Active Recall">🧠 In Active Recall, next Day ${rn.n}</button>`
-    :`<button type="button" class="btn sm recall" data-action="recall-add" title="Recall this whole unit on day 1, 3, 7, 14 and 30">🧠 Add to Active Recall</button>`;
+  const recallBtn=rc?`<button type="button" class="btn sm" data-action="nav" data-view="recall" title="Open Active Recall">🧠 Unit in Recall (Day ${rn.n})</button>`
+    :`<button type="button" class="btn sm recall" data-action="recall-add" title="Recall this whole unit on day 1, 3, 7, 14 and 30">🧠 Add unit to Recall</button>`;
   const recallTag=(rn&&(rn.state==='today'||rn.state==='overdue'))?' · 🧠 recall due':'';
-  const sub=x.total?`${x.done} of ${x.total} completed · ${x.revise} revise · ${x.learnAgain} learn again`:'No topics yet';
+  const sub=total?`${done} of ${total} completed · ${revise} revise · ${learnAgain} learn again${ctExam?' (CT syllabus)':''}`:'No topics yet';
+  const tags=[];
+  if(u.revised)tags.push('<span class="utag rev">⚡ Revised</span>');
+  if(u.examReady)tags.push('<span class="utag ready">👑 Exam Ready</span>');
   const body=open?`<div class="unit-b">
-    <div class="topics">${u.topics.length?u.topics.map(t=>topicRow(t,u)).join(''):'<div class="empty-u">Nothing here yet. Type your first topic below, or paste a whole list with Bulk add.</div>'}
+    <div class="topics">${visTopics.length?visTopics.map(t=>topicRow(t,u)).join(''):'<div class="empty-u">Nothing here yet. Type your first topic below, or paste a whole list with Bulk add.</div>'}
     <div class="nomatch" hidden>No topics match this filter.</div></div>
-    <div class="addrow"><input class="inp addinp" maxlength="140" placeholder="Add a topic and press Enter" aria-label="New topic"><button class="btn primary" data-action="add-topic">Add</button><button class="btn" data-action="bulk">Bulk add</button></div>
+    ${ctExam?'':`<div class="addrow"><input class="inp addinp" maxlength="500" placeholder="Add a topic and press Enter" aria-label="New topic"><button class="btn primary" data-action="add-topic">Add</button><button class="btn" data-action="bulk">Bulk add</button></div>`}
     <div class="uacts">
       <button class="btn sm" data-action="mark-all">✅ Mark all completed</button>
       <button class="btn sm revise" data-action="revise-unit">🔄 Revise all in unit</button>
+      <button class="btn sm" data-action="toggle-revised">${u.revised?'⚡ Revised ✓':'⚡ Mark Revised'}</button>
+      <button class="btn sm" data-action="toggle-exam-ready">${u.examReady?'👑 Exam Ready ✓':'👑 Mark Exam Ready'}</button>
       <button class="btn sm" data-action="relearn-unit">🔴 Need to learn all</button>
       ${recallBtn}
       <button class="btn sm" data-action="reset-unit">Clear ticks</button>
-      <button class="btn sm danger" data-action="del-unit">Remove unit</button>
+      ${ctExam?'':'<button class="btn sm danger" data-action="del-unit">Remove unit</button>'}
     </div>
   </div>`:'';
   return `<section class="card unit" id="u-${u.id}" data-u="${u.id}">
-    ${x.pct===100?`<div class="stamp ${ui.popUnit===u.id?'slam':''}">Covered 🎉</div>`:''}
+    ${u.examReady?`<div class="stamp ready">Exam Ready 👑</div>`:''}
+    ${pct===100?`<div class="stamp ${ui.popUnit===u.id?'slam':''}">Covered 🎉</div>`:''}
     <div class="unit-h" role="button" tabindex="0" aria-expanded="${open}" data-action="toggle-unit">
       <div class="ubadge" style="background:${c}">${i+1}</div>
-      <div class="grow"><div class="uname">${esc(u.name)}</div><div class="usub">${sub}${recallTag}</div></div>
+      <div class="grow"><div class="uname">${esc(u.name)}</div><div class="usub">${sub}${recallTag}</div>${tags.length?`<div class="u-tags">${tags.join('')}</div>`:''}</div>
       <button class="icon" data-action="rename-unit" title="Rename unit" aria-label="Rename unit">✏️</button>
-      <span class="pctb" style="background:${c}">${x.pct}%</span>
+      <span class="pctb" style="background:${c}">${pct}%</span>
       <span class="chev ${open?'open':''}" aria-hidden="true">▾</span>
     </div>
-    ${bar('ub-'+u.id,x.pct)}
+    ${bar('ub-'+u.id,pct)}
     ${body}
   </section>`;
 }
@@ -842,25 +1177,73 @@ function vTracker(){
   const subs=state.subjects;
   if(!subs.length)return emptyState();
   const s=activeSubject();state.active=s.id;
+  const subjExams=(state.exams||[]).filter(ex=>ex.s===s.id).sort((a,b)=>a.date.localeCompare(b.date));
+  let ctExam=ui.ctFilter?subjExams.find(x=>x.id===ui.ctFilter)||null:null;
+  if(ui.ctFilter&&!ctExam)ui.ctFilter=null;
+
   const st=sStats(s);
-  const chips=subs.map(x=>`<button class="schip ${x.id===s.id?'on':''}" style="--sc:${x.color}" data-action="pick-subject" data-s="${x.id}"><span>${x.emoji}</span>${esc(x.name)}</button>`).join('')+`<button class="schip add" data-action="new-subject">+ New subject</button>`;
+  const chips=subs.map(x=>`<button class="schip ${x.id===s.id?'on':''}" style="--sc:${x.color}" data-action="pick-subject" data-s="${x.id}"><span>${x.emoji}</span>${esc(x.name)}</button>`).join('')+`<button class="schip add" data-action="new-subject">+ New subject</button><button class="schip" style="background:var(--yellow);color:var(--on)" data-action="auto-extract">✨ Auto-Extract Syllabus</button>`;
   const filters=[
     ['all','All'],
     ['s1','🔴 1: Learn again'],
     ['s2','🟡 2: Revise it'],
     ['s3','✅ 3: Completed'],
+    ['weak','⚠️ Weak'],
     ['pending','Pending'],
     ['star','⭐ Important']
   ].map(f=>`<button class="fchip ${ui.filter===f[0]?'on':''}" data-action="filter" data-f="${f[0]}">${f[1]}</button>`).join('');
   const segs=`<div class="segs" style="--n:${s.units.length}">${st.us.map((x,i)=>`<button class="seg" data-action="jump" data-u="${s.units[i].id}" title="${esc(s.units[i].name)}"><span class="seg-l">Unit ${i+1}</span>${bar('sg-'+s.units[i].id,x.pct,'thin')}<span class="seg-p">${x.pct}%</span></button>`).join('')}</div>`;
+
+  // CT / Exam Syllabus selector bar
+  const ctBar=`<div class="ct-bar">
+    <b>🎯 CT / Exam Syllabus Mode:</b>
+    <button class="fchip ${!ctExam?'on':''}" data-action="clear-ct-mode">Full Syllabus</button>
+    ${subjExams.map(ex=>{
+      const est=examProgress(ex);
+      return `<button class="fchip ${ctExam&&ctExam.id===ex.id?'on':''}" data-action="study-ct" data-ex="${ex.id}">${ex.type==='exam'?'🎓':'📝'} ${esc(ex.title)} (${est.pct}%)</button>`;
+    }).join('')}
+    <span class="grow"></span>
+    <button class="btn sm primary" data-action="exam-new" data-s="${s.id}">+ Add CT / Exam Syllabus</button>
+  </div>`;
+
+  let ctBanner='';
+  let shownUnits=s.units.map((u,i)=>({u,i}));
+  if(ctExam){
+    const est=examProgress(ctExam);
+    const d=daysTo(ctExam.date);
+    const dTxt=d<0?'Exam date passed':d===0?'Today!':`${d} day${d>1?'s':''} left`;
+    const need=d>=0&&est.left>0?`About ${Math.ceil(est.left/Math.max(d,1))} topic${Math.ceil(est.left/Math.max(d,1))!==1?'s':''}/day to finish for ${ctExam.title}`:(est.total&&est.left===0?`🎉 ${ctExam.title} syllabus 100% covered!`:'Add units/topics to this CT syllabus');
+    ctBanner=`<section class="ct-banner ${ctExam.type==='exam'?'exam-kind':''}">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2 style="font-size:24px;margin:0">${ctExam.type==='exam'?'🎓':'📝'} Studying ONLY for: ${esc(ctExam.title)}</h2>
+          <div style="font-weight:700;margin-top:4px">📅 ${fmtDay(ctExam.date)} (${dTxt}) · ${esc(need)}</div>
+        </div>
+        <div class="row">
+          <button class="btn sm" data-action="exam-edit" data-ex="${ctExam.id}">✏️ Edit CT Syllabus</button>
+          <button class="btn sm dark" data-action="clear-ct-mode">✕ Show Full Syllabus</button>
+        </div>
+      </div>
+      <div>
+        <div class="row" style="justify-content:space-between;font-weight:900;margin-bottom:5px"><span>${est.done} of ${est.total} CT topics completed</span><span>${est.pct}%</span></div>
+        ${bar('ct-'+ctExam.id,est.pct,'tall')}
+      </div>
+    </section>`;
+    shownUnits=shownUnits.filter(({u})=>isUnitInExam(ctExam,u));
+  }
+
   return `<div class="stack">
   <div class="chips-row">${chips}</div>
-  <section class="card subj-head" style="--sc:${s.color}">
+  ${ctBar}
+  ${ctBanner}
+  ${ctExam?'':`<section class="card subj-head" style="--sc:${s.color}">
     <div class="sh-top">
       <div class="emoji-badge">${s.emoji}</div>
       <div class="grow"><h2>${esc(s.name)}</h2><div class="row">${examChip(s)}<span class="chip">${esc(pace(s))}</span></div></div>
       <div class="row">
-        <button class="btn sm revise" data-action="revise-all-subject" title="Set all topics in this subject to Yellow (Revise it) for exam preparation">📝 Revise all (Exam Mode)</button>
+        <button class="btn sm ${s.weak?'weak-on':''}" data-action="toggle-weak-subject" title="Flag or unflag this subject as a weak subject">${s.weak?'⚠️ Weak Subject ✓':'⚠️ Mark Weak'}</button>
+        <button class="btn sm" data-action="auto-extract" data-s="${s.id}" title="Paste syllabus text to auto-extract units & topics into this subject">✨ Auto-Extract</button>
+        <button class="btn sm revise" data-action="revise-all-subject" title="Set all topics in this subject to Yellow (Revise it) for exam preparation">📝 Revise all</button>
         <button class="btn sm" data-action="edit-subject">Edit subject</button>
       </div>
     </div>
@@ -880,10 +1263,10 @@ function vTracker(){
     </div>
     ${segs}
     ${st.empty?`<div class="warn">${st.empty} unit${st.empty>1?'s have':' has'} no topics yet. Add the topics from your syllabus so the percentage is accurate. Each unit counts equally.</div>`:''}
-  </section>
-  <div class="toolbar"><input id="q" class="inp" placeholder="🔍 Search topics" value="${esc(ui.q)}" aria-label="Search topics">${filters}<button class="btn sm" data-action="expand-all">Expand all</button><button class="btn sm" data-action="collapse-all">Collapse all</button></div>
-  ${s.units.map((u,i)=>unitCard(s,u,i)).join('')}
-  <div><button class="btn" data-action="add-unit">+ Add another unit</button></div>
+  </section>`}
+  <div class="toolbar"><input id="q" class="inp" placeholder="🔍 Search topics" value="${esc(ui.q)}" aria-label="Search topics">${filters}${ctExam?'':'<button class="btn sm" data-action="expand-all">Expand all</button><button class="btn sm" data-action="collapse-all">Collapse all</button>'}</div>
+  ${shownUnits.length?shownUnits.map(({u,i})=>unitCard(s,u,i,ctExam)).join(''):`<div class="card empty"><div class="big-emoji">📝</div><h2>No units selected for ${esc(ctExam?ctExam.title:'this filter')}</h2><p>Edit this CT/Exam to pick which units or topics are in the syllabus.</p><button class="btn primary" data-action="exam-edit" data-ex="${ctExam?ctExam.id:''}">Select CT Syllabus</button></div>`}
+  ${ctExam?'':'<div><button class="btn" data-action="add-unit">+ Add another unit</button></div>'}
   </div>`;
 }
 
@@ -964,7 +1347,7 @@ function finishTimer(){
   stopTimer();timerSound();
   const wasFocus=timer.mode==='focus';
   if(wasFocus){
-    const m=Math.round(timer.total/60);addMins(m);
+    const m=Math.round(timer.total/60);addMins(m);checkGrindHour();
     const k=dayKey(new Date());state.sess[k]=(state.sess[k]||0)+1;
     toast(`🎉 Focus session done, +${m} min`);confetti(90);
   }else toast('Break over. Ready for the next round? 💪');
@@ -1094,7 +1477,7 @@ function streakCard(){
   </div>`;
 }
 
-/* ---------- Active Recall: whole unit on day 1, 3, 7, 14 and 30 ---------- */
+/* ---------- Active Recall (Whole Unit OR Single Topic) + Phone Notifications ---------- */
 const RECALL_DAYS=[1,3,7,14,30];
 function addDaysKey(key,n){const d=new Date(key+'T00:00:00');d.setDate(d.getDate()+n);return dayKey(d);}
 function fmtDay(key){return new Date(key+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});}
@@ -1108,7 +1491,16 @@ function recallInfo(r){
 }
 function cpLabel(c){return c.done?'Done':c.diff<0?`${-c.diff}d late`:c.diff===0?'Today':c.diff===1?'Tomorrow':`in ${c.diff}d`;}
 function recallItems(){
-  return state.recall.map(r=>{const s=getSubject(r.s),u=s&&s.units.find(x=>x.id===r.u);return u?{r,s,u,i:recallInfo(r)}:null;}).filter(Boolean);
+  return state.recall.map(r=>{
+    const s=getSubject(r.s),u=s&&s.units.find(x=>x.id===r.u);
+    if(!u)return null;
+    if(r.type==='topic'){
+      const t=u.topics.find(x=>x.id===r.t);
+      if(!t)return null;
+      return{r,s,u,t,i:recallInfo(r)};
+    }
+    return{r,s,u,t:null,i:recallInfo(r)};
+  }).filter(Boolean);
 }
 const isDue=x=>!!x.i.next&&(x.i.next.state==='today'||x.i.next.state==='overdue');
 function recallDueCount(){return recallItems().filter(isDue).length;}
@@ -1122,28 +1514,41 @@ function keepRecallDays(r){
 }
 function cleanRecall(){
   state.recall=state.recall.filter(r=>{
-    const s=getSubject(r.s),ok=s&&s.units.some(u=>u.id===r.u);
+    const s=getSubject(r.s),u=s&&s.units.find(x=>x.id===r.u);
+    const ok=!!u&&(r.type!=='topic'||u.topics.some(t=>t.id===r.t));
     if(!ok)keepRecallDays(r);
     return ok;
   });
 }
 function findRecall(id){return state.recall.find(x=>x.id===id);}
-function activeRecallFor(unitId){return state.recall.find(r=>r.u===unitId&&!recallInfo(r).complete);}
+function activeRecallFor(unitId){return state.recall.find(r=>r.type!=='topic'&&r.u===unitId&&!recallInfo(r).complete);}
+function activeRecallForTopic(topicId){return state.recall.find(r=>r.type==='topic'&&r.t===topicId&&!recallInfo(r).complete);}
 
-function addRecall(s,u,startKey){
-  if(!u.topics.length){toast('Add topics to this unit first');return false;}
-  if(activeRecallFor(u.id)){toast(`"${u.name}" is already in Active Recall`);return false;}
+function addRecall(s,u,startKey,topic){
   const today=dayKey(new Date());
   let start=/^\d{4}-\d{2}-\d{2}$/.test(startKey||'')?startKey:today;if(start>today)start=today;
-  const r={id:uid(),s:s.id,u:u.id,start,done:{},round:1,at:Date.now()};
+  if(topic){
+    if(activeRecallForTopic(topic.id)){toast(`"${topic.text}" is already in Active Recall`);ui.view='recall';render();return false;}
+    const r={id:uid(),type:'topic',s:s.id,u:u.id,t:topic.id,start,done:{},round:1,at:Date.now()};
+    state.recall.push(r);save();render();
+    toast(`🧠 Topic "${topic.text}" added to Active Recall (Day 1, 3, 7, 14, 30)`,()=>{state.recall=state.recall.filter(x=>x.id!==r.id);save();render();});
+    return true;
+  }
+  if(!u.topics.length){toast('Add topics to this unit first');return false;}
+  if(activeRecallFor(u.id)){toast(`"${u.name}" is already in Active Recall`);return false;}
+  const r={id:uid(),type:'unit',s:s.id,u:u.id,start,done:{},round:1,at:Date.now()};
   state.recall.push(r);save();render();
-  toast(`🧠 "${u.name}" added. Recall on day 1, 3, 7, 14 and 30`,()=>{state.recall=state.recall.filter(x=>x.id!==r.id);save();render();});
+  toast(`🧠 Unit "${u.name}" added. Recall on day 1, 3, 7, 14 and 30`,()=>{state.recall=state.recall.filter(x=>x.id!==r.id);save();render();});
   return true;
 }
 function finishRecall(r,n,msg,undoFn){
-  save();render();
+  checkGrindHour();
   const s=getSubject(r.s),u=s&&s.units.find(x=>x.id===r.u);
-  if(recallInfo(r).complete){confetti(160);toast(`🎓 "${u?u.name:'Unit'}" is locked in. All 5 recalls done!`,undoFn);}
+  const t=(r.type==='topic'&&u)?u.topics.find(x=>x.id===r.t):null;
+  if(u&&r.type!=='topic'){u.revised=true;}
+  save();render();
+  const label=t?t.text:(u?u.name:'Item');
+  if(recallInfo(r).complete){confetti(160);toast(`🎓 "${label}" is locked in. All 5 recalls done!`,undoFn);}
   else toast(msg,undoFn);
   checkBadges();
 }
@@ -1155,9 +1560,45 @@ function recallSession(rid){
   const r=findRecall(rid);if(!r)return;
   const s=getSubject(r.s),u=s&&s.units.find(x=>x.id===r.u);if(!u)return;
   const info=recallInfo(r);if(!info.next)return;
+  const n=info.next.n;
+  // Single Topic recall session
+  if(r.type==='topic'){
+    const t=u.topics.find(x=>x.id===r.t);if(!t)return;
+    openModal(`<h3>Day ${n} topic recall</h3>
+      <div class="chip" style="margin:6px 0">${s.emoji} ${esc(s.name)} · ${esc(u.name)}</div>
+      <div class="card" style="margin:12px 0;background:var(--card2);box-shadow:none">
+        <div style="font:900 20px/1.3 var(--display)">📌 ${esc(t.text)}</div>
+        <p class="muted" style="font-size:14px;margin:8px 0 0">Close your notes and explain this topic out loud or write down its key steps/formulas from memory.</p>
+      </div>
+      <div class="mactions">
+        <button class="btn" id="rs-no">Cancel</button>
+        <span class="grow"></span>
+        <button class="btn revise" id="rs-miss">🟡 Forgot (Revise it)</button>
+        <button class="btn primary" id="rs-got">✅ Remembered!</button>
+      </div>`,m=>{
+      $('#rs-no',m).onclick=closeModal;
+      $('#rs-miss',m).onclick=()=>{
+        const prev={status:t.status,done:t.done,doneAt:t.doneAt};
+        applyTopicStatus(t,2);
+        closeModal();r.done[n]=Date.now();
+        finishRecall(r,n,`🧠 Day ${n} recall logged — "${t.text}" marked Revise it`,()=>{
+          delete r.done[n];t.status=prev.status;t.done=prev.done;t.doneAt=prev.doneAt;save();render();
+        });
+      };
+      $('#rs-got',m).onclick=()=>{
+        state.stats.perfectRecalls=(state.stats.perfectRecalls||0)+1;
+        closeModal();r.done[n]=Date.now();
+        finishRecall(r,n,`🧠 Nailed Day ${n} recall for "${t.text}"!`,()=>{
+          delete r.done[n];state.stats.perfectRecalls=Math.max(0,(state.stats.perfectRecalls||1)-1);save();render();
+        });
+      };
+    });
+    return;
+  }
+  // Whole Unit recall session
   if(!u.topics.length){toast('Add topics to this unit first');return;}
-  const n=info.next.n,got=new Set();
-  openModal(`<h3>Day ${n} recall</h3>
+  const got=new Set();
+  openModal(`<h3>Day ${n} unit recall</h3>
     <div style="font-weight:800;margin-top:2px">${s.emoji} ${esc(u.name)}</div>
     <p class="muted" style="font-size:14px;margin:6px 0 0">Close your notes. Try to explain each topic from memory, then tick the ones you could. Unticked topics need another look.</p>
     <div class="rs-list">${u.topics.map(t=>`<button type="button" class="rs-row" aria-pressed="false" data-t="${t.id}"><span class="rs-box">${CHECK}</span><span class="grow">${esc(t.text)}</span></button>`).join('')}</div>
@@ -1176,50 +1617,179 @@ function recallSession(rid){
         if(!got.has(t.id)&&flag&&t.status!==1&&t.status!==2){prev.push({id:t.id,status:t.status,done:t.done,doneAt:t.doneAt});applyTopicStatus(t,2);}
       });
       const total=u.topics.length,missed=total-got.size;
+      const wasPerfect=(got.size===total&&total>0);
+      if(wasPerfect)state.stats.perfectRecalls=(state.stats.perfectRecalls||0)+1;
       closeModal();
       r.done[n]=Date.now();
       finishRecall(r,n,`🧠 Day ${n} recall done: ${got.size} of ${total} remembered`+(missed&&flag?`. ${prev.length} set to Revise it`:''),()=>{
         delete r.done[n];
+        if(wasPerfect)state.stats.perfectRecalls=Math.max(0,(state.stats.perfectRecalls||1)-1);
         prev.forEach(p=>{const t=u.topics.find(x=>x.id===p.id);if(t){t.status=p.status;t.done=p.done;t.doneAt=p.doneAt;}});
         save();render();
       });
     };
   });
 }
-function recallAddModal(){
+function recallAddModal(defaultMode){
   const subs=state.subjects.filter(s=>s.units.some(u=>u.topics.length));
   if(!subs.length){toast('Add topics to a unit first, then bring it back here');return;}
   const today=dayKey(new Date());
   const cur=subs.find(s=>s.id===state.active)||subs[0];
-  openModal(`<h3>Add a unit to Active Recall</h3>
-    <p class="muted" style="font-size:14px;margin:4px 0 0">The whole unit comes back on day 1, 3, 7, 14 and 30.</p>
+  let mode=defaultMode==='topic'?'topic':'unit';
+  openModal(`<h3>Add to Active Recall</h3>
+    <p class="muted" style="font-size:14px;margin:4px 0 0">Choose a whole unit or a single topic. It comes back on day 1, 3, 7, 14 and 30.</p>
+    <div class="mode-tabs" id="ra-mode">
+      <button type="button" class="${mode==='unit'?'on':''}" data-m="unit">📦 Whole Unit</button>
+      <button type="button" class="${mode==='topic'?'on':''}" data-m="topic">📌 Single Topic</button>
+    </div>
     <label class="lbl" for="ra-s">Subject</label>
     <select id="ra-s" class="inp">${subs.map(s=>`<option value="${s.id}" ${s.id===cur.id?'selected':''}>${s.emoji} ${esc(s.name)}</option>`).join('')}</select>
     <label class="lbl" for="ra-u">Unit</label>
     <select id="ra-u" class="inp"></select>
+    <div id="ra-tw" ${mode==='unit'?'hidden':''}>
+      <label class="lbl" for="ra-t">Topic</label>
+      <select id="ra-t" class="inp"></select>
+    </div>
     <label class="lbl" for="ra-d">I studied it on <small>(day 1 is the day after this date)</small></label>
     <input id="ra-d" class="inp" type="date" max="${today}" value="${today}">
     <div class="mactions"><span class="grow"></span><button class="btn" id="ra-no">Cancel</button><button class="btn primary" id="ra-ok">Add to Active Recall</button></div>`,m=>{
-    const fill=()=>{
+    const fillTopics=()=>{
+      const s=getSubject($('#ra-s',m).value),u=s&&s.units.find(x=>x.id===$('#ra-u',m).value);
+      const sel=$('#ra-t',m);
+      if(!u||!u.topics.length){sel.innerHTML='<option disabled>No topics in this unit</option>';return;}
+      sel.innerHTML=u.topics.map(t=>{
+        const busy=!!activeRecallForTopic(t.id);
+        return `<option value="${t.id}" ${busy?'disabled':''}>${esc(t.text)}${busy?' (already in recall)':''}</option>`;
+      }).join('');
+      const first=Array.from(sel.options).find(o=>!o.disabled);
+      if(first)sel.value=first.value;
+    };
+    const fillUnits=()=>{
       const s=getSubject($('#ra-s',m).value);
-      $('#ra-u',m).innerHTML=s.units.map((u,i)=>{
-        const busy=!!activeRecallFor(u.id),empty=!u.topics.length;
+      $('#ra-u',m).innerHTML=s.units.map(u=>{
+        const busy=(mode==='unit'&&!!activeRecallFor(u.id)),empty=!u.topics.length;
         return `<option value="${u.id}" ${busy||empty?'disabled':''}>${esc(u.name)}${empty?' (no topics)':busy?' (already in recall)':''}</option>`;
       }).join('');
       const first=Array.from($('#ra-u',m).options).find(o=>!o.disabled);
       if(first)$('#ra-u',m).value=first.value;
+      fillTopics();
     };
-    fill();$('#ra-s',m).onchange=fill;
+    $('#ra-mode',m).addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      mode=b.dataset.m;
+      $$('#ra-mode button',m).forEach(x=>x.classList.toggle('on',x===b));
+      $('#ra-tw',m).hidden=(mode==='unit');
+      fillUnits();
+    });
+    fillUnits();
+    $('#ra-s',m).onchange=fillUnits;
+    $('#ra-u',m).onchange=fillTopics;
     $('#ra-no',m).onclick=closeModal;
     $('#ra-ok',m).onclick=()=>{
       const s=getSubject($('#ra-s',m).value),u=s&&s.units.find(x=>x.id===$('#ra-u',m).value);
-      if(!u||$('#ra-u',m).selectedOptions[0].disabled){toast('Pick a unit that has topics');return;}
-      closeModal();addRecall(s,u,$('#ra-d',m).value);
+      if(!u||!u.topics.length){toast('Pick a unit that has topics');return;}
+      if(mode==='topic'){
+        const tSel=$('#ra-t',m),t=u.topics.find(x=>x.id===tSel.value);
+        if(!t||tSel.selectedOptions[0].disabled){toast('Pick a topic not already in Active Recall');return;}
+        closeModal();addRecall(s,u,$('#ra-d',m).value,t);
+      }else{
+        if($('#ra-u',m).selectedOptions[0].disabled){toast('Pick a unit not already in Active Recall');return;}
+        closeModal();addRecall(s,u,$('#ra-d',m).value,null);
+      }
     };
   });
 }
+
+/* ---------- Active Recall Phone Notifications ---------- */
+function notifSupported(){return typeof window!=='undefined'&&'Notification' in window;}
+function fireWebNotification(title,body){
+  if(!notifSupported()||Notification.permission!=='granted')return false;
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+      navigator.serviceWorker.getRegistration().then(reg=>{
+        if(reg&&reg.showNotification){
+          reg.showNotification(title,{body,tag:'syllabuspal-recall',renotify:true});
+        }else{
+          new Notification(title,{body,tag:'syllabuspal-recall'});
+        }
+      }).catch(()=>{try{new Notification(title,{body});}catch(e){}});
+    }else{
+      new Notification(title,{body,tag:'syllabuspal-recall'});
+    }
+    return true;
+  }catch(e){return false;}
+}
+async function toggleRecallNotif(){
+  const rn=state.recallNotif;
+  if(rn.enabled){
+    rn.enabled=false;save();render();toast('🔕 Active Recall notifications turned OFF');
+    return;
+  }
+  if(!notifSupported()){
+    toast('Browser notifications are not supported here. Use "Export Phone Reminders (.ics)" below!');
+    return;
+  }
+  let perm=Notification.permission;
+  if(perm==='default'){
+    try{perm=await Notification.requestPermission();}catch(e){perm='denied';}
+  }
+  if(perm!=='granted'){
+    toast('Permission blocked. Allow notifications in your phone browser site settings, or use Calendar (.ics) reminders.');
+    return;
+  }
+  rn.enabled=true;save();render();
+  toast('🔔 Active Recall notifications ON!');
+  fireWebNotification('SyllabusPal Active Recall ON 🧠','We will remind you when your topics & units are due for recall.');
+  checkRecallNotification(true);
+}
+function checkRecallNotification(force){
+  const rn=state.recallNotif;
+  if(!rn||!rn.enabled||!notifSupported()||Notification.permission!=='granted')return;
+  const due=recallItems().filter(isDue);
+  if(!due.length)return;
+  const today=dayKey(new Date());
+  if(!force&&rn.lastSent===today)return;
+  const now=new Date();
+  const [hh,mm]=(rn.time||'09:00').split(':').map(Number);
+  const passedTime=(now.getHours()>hh)||(now.getHours()===hh&&now.getMinutes()>=mm);
+  if(!force&&!passedTime)return;
+  const names=due.slice(0,3).map(x=>x.t?x.t.text:x.u.name);
+  const extra=due.length>3?` +${due.length-3} more`:'';
+  const body=`Time to recall: ${names.join(', ')}${extra}`;
+  if(fireWebNotification(`🧠 ${due.length} Active Recall${due.length>1?'s':''} Due!`,body)){
+    rn.lastSent=today;save();
+  }
+}
+function exportRecallICS(){
+  const items=recallItems().filter(x=>!x.i.complete);
+  if(!items.length){toast('Add a unit or topic to Active Recall first');return;}
+  const [hh,mm]=(state.recallNotif.time||'09:00').split(':');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SyllabusPal//Active Recall//EN'];
+  items.forEach(x=>{
+    const label=x.t?`Topic: ${x.t.text} (${x.u.name})`:`Unit: ${x.u.name}`;
+    x.i.cps.filter(c=>!c.done).forEach(c=>{
+      const d=c.due.replace(/-/g,'');
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:sp-${x.r.id}-d${c.n}@syllabuspal`,
+        `DTSTART:${d}T${hh}${mm}00`,
+        `DTEND:${d}T${hh}${pad(Math.min(59,(+mm)+15))}00`,
+        `SUMMARY:🧠 Recall Day ${c.n}: ${label}`,
+        `DESCRIPTION:SyllabusPal Active Recall for ${x.s.name} - ${label}`,
+        'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:Time to recall!','END:VALARM',
+        'END:VEVENT'
+      );
+    });
+  });
+  lines.push('END:VCALENDAR');
+  const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='syllabuspal-recall-reminders.ics';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('📲 Reminders file downloaded — open it on your phone to add alarms to Calendar!');
+}
+
 function recallCard(x){
-  const{r,s,u,i}=x,n=i.next;
+  const{r,s,u,t,i}=x,n=i.next;
   const late=!!n&&n.state==='overdue',dueNow=!!n&&(n.state==='today'||late);
   let chip;
   if(i.complete)chip='<span class="chip green">🎓 All 5 recalls done</span>';
@@ -1228,10 +1798,12 @@ function recallCard(x){
   else chip=`<span class="chip">Next: Day ${n.n}, ${n.diff===1?'tomorrow':'in '+n.diff+' days'}</span>`;
   const acts=i.complete
     ?`<button type="button" class="btn sm" data-action="recall-restart" data-r="${r.id}">Start another round</button>`
-    :`<button type="button" class="btn sm ${dueNow?'primary':''}" data-action="recall-open" data-r="${r.id}">${dueNow?'Recall now':'Recall early'}</button><button type="button" class="btn sm" data-action="recall-done" data-r="${r.id}" title="Mark this day done without the topic check">Mark done</button>`;
+    :`<button type="button" class="btn sm ${dueNow?'primary':''}" data-action="recall-open" data-r="${r.id}">${dueNow?'Recall now':'Recall early'}</button><button type="button" class="btn sm" data-action="recall-done" data-r="${r.id}" title="Mark this day done without the check">Mark done</button>`;
   const rounds=(r.round||1)>1?` · round ${r.round}`:'';
+  const title=t?esc(t.text):esc(u.name);
+  const sub=t?`📌 Topic · ${esc(s.name)} → ${esc(u.name)}${rounds}`:`📦 Whole Unit · ${esc(s.name)} · ${u.topics.length} topic${u.topics.length===1?'':'s'}${rounds}`;
   return `<article class="card rc" style="--sc:${s.color}">
-    <div class="rc-top"><span class="rc-em" aria-hidden="true">${s.emoji}</span><div class="grow"><span class="rc-n">${esc(u.name)}</span><small>${esc(s.name)} · ${u.topics.length} topic${u.topics.length===1?'':'s'}${rounds}</small></div>${chip}</div>
+    <div class="rc-top"><span class="rc-em" aria-hidden="true">${s.emoji}</span><div class="grow"><span class="rc-n">${title}</span><small>${sub}</small></div>${chip}</div>
     <ol class="tl" aria-label="Recall schedule">${i.cps.map(c=>`<li class="tl-n ${c.state}" aria-label="Day ${c.n}: ${cpLabel(c)}"><span class="tl-dot">${c.done?CHECK:'D'+c.n}</span><small>${fmtDay(c.due)}</small><small class="st">${cpLabel(c)}</small></li>`).join('')}</ol>
     <div class="rc-acts">${acts}<span class="grow"></span><button type="button" class="icon" data-action="recall-del" data-r="${r.id}" title="Remove from Active Recall" aria-label="Remove from Active Recall">🗑️</button></div>
   </article>`;
@@ -1243,27 +1815,48 @@ function vRecall(){
   const soon=items.filter(x=>x.i.next&&!isDue(x)).sort((a,b)=>a.i.next.diff-b.i.next.diff);
   const done=items.filter(x=>x.i.complete);
   const late=due.filter(x=>x.i.next.state==='overdue').length;
+  const rn=state.recallNotif;
   const stat=(ico,c,val,label)=>`<div class="stat"><div class="ico" style="background:${c}">${ico}</div><div><b>${val}</b><span>${label}</span></div></div>`;
   const sec=(title,chip,cards)=>`<section class="stack"><h2 class="sec-h">${title} ${chip}</h2>${cards}</section>`;
   const hero=`<section class="hero rhero"><div>
     <h1>Active recall</h1>
-    <p class="lead">Add a whole unit once. It comes back on day 1, 3, 7, 14 and 30, so you test your memory right as it starts to fade.</p>
+    <p class="lead">Add a whole unit or an individual topic. It comes back on day 1, 3, 7, 14 and 30, right before you forget it.</p>
     <div class="tally"><span>Day 1</span><span>Day 3</span><span>Day 7</span><span>Day 14</span><span>Day 30</span></div>
-    <div class="row"><button type="button" class="btn dark" data-action="recall-new">+ Add a unit</button></div>
+    <div class="row">
+      <button type="button" class="btn dark" data-action="recall-new">+ Add Unit</button>
+      <button type="button" class="btn" data-action="recall-new-topic">+ Add Single Topic</button>
+    </div>
   </div></section>`;
+  const notifBar=`<section class="notif-card">
+    <div class="notif-info">
+      <span style="font-size:26px">${rn.enabled?'🔔':'🔕'}</span>
+      <div>
+        <b>Phone Recall Notifications</b>
+        <div class="muted" style="font-size:13px">${rn.enabled?`ON · Reminds you at ${rn.time} when topics/units are due.`:'OFF · Turn on to get alerted to recall due topics on your device.'}</div>
+      </div>
+    </div>
+    <div class="notif-ctl">
+      <button type="button" class="toggle-btn ${rn.enabled?'on':''}" data-action="toggle-recall-notif" aria-pressed="${rn.enabled}">
+        <span class="toggle-dot"></span>${rn.enabled?'ON':'OFF'}
+      </button>
+      <input type="time" id="rn-time" class="inp" style="width:auto;padding:6px 10px" value="${esc(rn.time)}" aria-label="Notification time">
+      <button type="button" class="btn sm" data-action="test-recall-notif">Test</button>
+      <button type="button" class="btn sm" data-action="export-recall-ics" title="Download phone calendar reminders (.ics) so your phone alerts you even when browser is closed">📲 Phone Calendar (.ics)</button>
+    </div>
+  </section>`;
   const stats=`<section class="stats">
     ${stat('🔔','#ffd93d',due.length,'due now')}
     ${stat('⏳','#ff5a5f',late,'running late')}
-    ${stat('🧠','#2ec4b6',items.length-done.length,'units in recall')}
-    ${stat('🎓','#8ad94b',done.length,'units locked in')}
+    ${stat('🧠','#2ec4b6',items.length-done.length,'in recall')}
+    ${stat('🎓','#8ad94b',done.length,'locked in')}
   </section>`;
   if(!items.length){
-    return `<div class="stack">${hero}<div class="card empty"><div class="big-emoji">🧠</div><h2>Nothing to recall yet</h2>
-      <p>Pick a unit you have studied and add it. You can also tap “Add to Active Recall” inside any unit in the tracker.</p>
-      <div class="row" style="justify-content:center"><button type="button" class="btn primary" data-action="recall-new">Add my first unit</button></div></div></div>`;
+    return `<div class="stack">${hero}${notifBar}<div class="card empty"><div class="big-emoji">🧠</div><h2>Nothing to recall yet</h2>
+      <p>Pick a whole unit or a single topic you studied. You can also tap 🧠 beside any topic or unit inside the Tracker.</p>
+      <div class="row" style="justify-content:center"><button type="button" class="btn primary" data-action="recall-new">+ Add a unit</button><button type="button" class="btn" data-action="recall-new-topic">+ Add a topic</button></div></div></div>`;
   }
-  return `<div class="stack">${hero}${stats}
-    ${due.length?sec('Due now',`<span class="chip red">${due.length}</span>`,due.map(recallCard).join('')):`<div class="card"><div class="li"><span class="em">🎉</span><div><b>All caught up</b><small>${soon.length?`Next recall: ${esc(soon[0].u.name)}, Day ${soon[0].i.next.n} ${soon[0].i.next.diff===1?'tomorrow':'in '+soon[0].i.next.diff+' days'}.`:'Nothing is due today.'}</small></div></div></div>`}
+  return `<div class="stack">${hero}${notifBar}${stats}
+    ${due.length?sec('Due now',`<span class="chip red">${due.length}</span>`,due.map(recallCard).join('')):`<div class="card"><div class="li"><span class="em">🎉</span><div><b>All caught up</b><small>${soon.length?`Next recall: ${esc(soon[0].t?soon[0].t.text:soon[0].u.name)}, Day ${soon[0].i.next.n} ${soon[0].i.next.diff===1?'tomorrow':'in '+soon[0].i.next.diff+' days'}.`:'Nothing is due today.'}</small></div></div></div>`}
     ${soon.length?sec('Coming up',`<span class="chip">${soon.length}</span>`,soon.map(recallCard).join('')):''}
     ${done.length?sec('Locked in',`<span class="chip green">${done.length}</span>`,done.map(recallCard).join('')):''}
   </div>`;
@@ -1273,16 +1866,1218 @@ function recallDueCard(){
   const soon=items.filter(x=>x.i.next&&!isDue(x)).sort((a,b)=>a.i.next.diff-b.i.next.diff);
   let rows;
   if(due.length){
-    rows=due.slice(0,3).map(x=>{const n=x.i.next;
-      return `<div class="li"><span class="em">${x.s.emoji}</span><div class="grow"><b>${esc(x.u.name)}</b><small>Day ${n.n} recall${n.state==='overdue'?`, ${-n.diff}d late`:', due today'}</small></div><button type="button" class="btn sm primary" data-action="recall-open" data-r="${x.r.id}">Recall</button></div>`;}).join('')
+    rows=due.slice(0,3).map(x=>{const n=x.i.next,lbl=x.t?`📌 ${x.t.text}`:x.u.name;
+      return `<div class="li"><span class="em">${x.s.emoji}</span><div class="grow"><b>${esc(lbl)}</b><small>Day ${n.n} recall${n.state==='overdue'?`, ${-n.diff}d late`:', due today'}</small></div><button type="button" class="btn sm primary" data-action="recall-open" data-r="${x.r.id}">Recall</button></div>`;}).join('')
       +(due.length>3?`<small class="muted">+ ${due.length-3} more due</small>`:'');
   }else if(items.length){
-    rows=`<div class="li"><span class="em">✅</span><div><b>Nothing due today</b><small>${soon.length?`Next: ${esc(soon[0].u.name)}, Day ${soon[0].i.next.n} ${soon[0].i.next.diff===1?'tomorrow':'in '+soon[0].i.next.diff+' days'}`:'Every unit is locked in.'}</small></div></div>`;
+    rows=`<div class="li"><span class="em">✅</span><div><b>Nothing due today</b><small>${soon.length?`Next: ${esc(soon[0].t?soon[0].t.text:soon[0].u.name)}, Day ${soon[0].i.next.n} ${soon[0].i.next.diff===1?'tomorrow':'in '+soon[0].i.next.diff+' days'}`:'Every item is locked in.'}</small></div></div>`;
   }else{
-    rows=`<div class="li"><span class="em">🧠</span><div><b>No units in recall yet</b><small>Add a studied unit and it returns on day 1, 3, 7, 14 and 30.</small></div></div>`;
+    rows=`<div class="li"><span class="em">🧠</span><div><b>No units or topics in recall yet</b><small>Add a unit or topic and it returns on day 1, 3, 7, 14 and 30.</small></div></div>`;
   }
-  return `<div class="card"><h2>Active recall</h2><div class="list">${rows}</div><div class="row" style="margin-top:14px"><button type="button" class="btn sm" data-action="nav" data-view="recall">Open Active Recall</button>${items.length?'':'<button type="button" class="btn sm primary" data-action="recall-new">+ Add a unit</button>'}</div></div>`;
+  return `<div class="card"><h2>Active recall ${state.recallNotif.enabled?'<span class="chip green" style="font-size:11px;vertical-align:middle">🔔 Alerts ON</span>':''}</h2><div class="list">${rows}</div><div class="row" style="margin-top:14px"><button type="button" class="btn sm" data-action="nav" data-view="recall">Open Active Recall</button><button type="button" class="btn sm primary" data-action="recall-new">+ Add</button></div></div>`;
 }
+
+/* ---------- CT & Exam Syllabus Helpers ---------- */
+function isUnitInExam(ex,u){
+  if(ex.unitIds.includes(u.id))return true;
+  return u.topics.some(t=>ex.topicIds.includes(t.id));
+}
+function isTopicInExam(ex,u,t){
+  return ex.unitIds.includes(u.id)||ex.topicIds.includes(t.id);
+}
+function examProgress(ex){
+  const s=getSubject(ex.s);if(!s)return{total:0,done:0,left:0,pct:0};
+  let total=0,done=0;
+  s.units.forEach(u=>{
+    u.topics.forEach(t=>{
+      if(isTopicInExam(ex,u,t)){total++;if(t.done||t.status===3)done++;}
+    });
+  });
+  return{total,done,left:total-done,pct:total?toPct(done/total):0};
+}
+function examModal(existing,prefillSubj,prefillDate){
+  if(!state.subjects.length){toast('Add a subject first before scheduling a CT or Exam');return;}
+  const edit=!!existing;
+  const ex=existing||{type:'ct',title:'CT-1',s:prefillSubj||state.active||state.subjects[0].id,date:prefillDate||ui.calSel||dayKey(new Date()),unitIds:[],topicIds:[]};
+  let selUnits=new Set(ex.unitIds||[]);
+  let selTopics=new Set(ex.topicIds||[]);
+
+  openModal(`<h3>${edit?'Edit CT / Exam':'Schedule CT or Exam'}</h3>
+    <p class="muted" style="font-size:13px;margin:2px 0 8px">Add a Class Test or Exam to your calendar and pick its exact syllabus so you can study ONLY for it.</p>
+    <div class="mode-tabs" id="ex-type">
+      <button type="button" class="${ex.type==='ct'?'on':''}" data-tp="ct">📝 CT / Class Test</button>
+      <button type="button" class="${ex.type==='exam'?'on':''}" data-tp="exam">🎓 Semester / Final Exam</button>
+    </div>
+    <label class="lbl" for="ex-title">Name <small>(e.g. CT-1, Mid-Sem, End-Sem)</small></label>
+    <input id="ex-title" class="inp" maxlength="40" value="${esc(ex.title)}" placeholder="CT-1">
+    <div class="row">
+      <div class="grow">
+        <label class="lbl" for="ex-s">Subject</label>
+        <select id="ex-s" class="inp">${state.subjects.map(s=>`<option value="${s.id}" ${s.id===ex.s?'selected':''}>${s.emoji} ${esc(s.name)}</option>`).join('')}</select>
+      </div>
+      <div>
+        <label class="lbl" for="ex-d">Date</label>
+        <input id="ex-d" class="inp" type="date" value="${esc(ex.date)}">
+      </div>
+    </div>
+    <label class="lbl">Syllabus for this CT / Exam <small>(tick whole units or individual topics)</small></label>
+    <div id="ex-syl" class="ct-syl-box"></div>
+    <div class="mactions">
+      ${edit?'<button type="button" class="btn danger" id="ex-del">Delete</button>':''}
+      <span class="grow"></span>
+      <button type="button" class="btn" id="ex-no">Cancel</button>
+      <button type="button" class="btn primary" id="ex-ok">${edit?'Save changes':'Add to Calendar'}</button>
+    </div>`,m=>{
+    let curType=ex.type;
+    const renderSyl=()=>{
+      const s=getSubject($('#ex-s',m).value);
+      const box=$('#ex-syl',m);
+      if(!s||!s.units.length){box.innerHTML='<div class="muted">No units in this subject yet.</div>';return;}
+      box.innerHTML=s.units.map((u,idx)=>{
+        const whole=selUnits.has(u.id);
+        return `<div class="ct-u-block" data-u="${u.id}">
+          <label class="ct-u-head"><input type="checkbox" class="ex-u-chk" value="${u.id}" ${whole?'checked':''}><span>Unit ${idx+1}: ${esc(u.name)} (${u.topics.length} topics)</span></label>
+          ${u.topics.length?`<div class="ct-t-list">${u.topics.map(t=>{
+            const ck=whole||selTopics.has(t.id);
+            return `<label class="ct-t-item"><input type="checkbox" class="ex-t-chk" data-u="${u.id}" value="${t.id}" ${ck?'checked':''}><span>${esc(t.text)}</span></label>`;
+          }).join('')}</div>`:''}
+        </div>`;
+      }).join('');
+    };
+    renderSyl();
+    $('#ex-type',m).addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      curType=b.dataset.tp;
+      $$('#ex-type button',m).forEach(x=>x.classList.toggle('on',x===b));
+      const inp=$('#ex-title',m);
+      if(!edit&&(inp.value==='CT-1'||inp.value==='Semester Exam')){
+        inp.value=curType==='ct'?'CT-1':'Semester Exam';
+      }
+    });
+    $('#ex-s',m).onchange=()=>{selUnits=new Set();selTopics=new Set();renderSyl();};
+    $('#ex-syl',m).addEventListener('change',e=>{
+      const s=getSubject($('#ex-s',m).value);if(!s)return;
+      if(e.target.classList.contains('ex-u-chk')){
+        const uidv=e.target.value,u=s.units.find(x=>x.id===uidv);
+        if(e.target.checked){selUnits.add(uidv);if(u)u.topics.forEach(t=>selTopics.delete(t.id));}
+        else{selUnits.delete(uidv);if(u)u.topics.forEach(t=>selTopics.delete(t.id));}
+        renderSyl();
+      }else if(e.target.classList.contains('ex-t-chk')){
+        const uidv=e.target.dataset.u,tid=e.target.value,u=s.units.find(x=>x.id===uidv);if(!u)return;
+        if(selUnits.has(uidv)){
+          selUnits.delete(uidv);
+          u.topics.forEach(t=>{if(t.id!==tid)selTopics.add(t.id);});
+        }else{
+          if(e.target.checked)selTopics.add(tid);else selTopics.delete(tid);
+          if(u.topics.length&&u.topics.every(t=>selTopics.has(t.id))){
+            selUnits.add(uidv);u.topics.forEach(t=>selTopics.delete(t.id));
+          }
+        }
+        renderSyl();
+      }
+    });
+    $('#ex-no',m).onclick=closeModal;
+    if(edit)$('#ex-del',m).onclick=()=>{
+      state.exams=state.exams.filter(x=>x.id!==existing.id);
+      if(ui.ctFilter===existing.id)ui.ctFilter=null;
+      save();closeModal();render();toast('Removed from calendar');
+    };
+    $('#ex-ok',m).onclick=()=>{
+      const title=($('#ex-title',m).value||'').trim()||(curType==='ct'?'CT':'Exam');
+      const sId=$('#ex-s',m).value;
+      const date=$('#ex-d',m).value;
+      if(!date){toast('Pick a date');return;}
+      const payload={
+        id:edit?existing.id:uid(),
+        type:curType,title,s:sId,date,
+        unitIds:Array.from(selUnits),
+        topicIds:Array.from(selTopics)
+      };
+      if(edit){Object.assign(existing,payload);}else{state.exams.push(payload);}
+      ui.calSel=date;
+      const dt=new Date(date+'T00:00:00');ui.calYear=dt.getFullYear();ui.calMonth=dt.getMonth();
+      save();closeModal();checkBadges();render();
+      toast(edit?`Updated ${title}`:`📅 ${title} added to calendar!`);
+    };
+  });
+}
+
+/* ---------- Day Planner & Interactive Calendar ---------- */
+function addPlanModal(dateKey){
+  const dKey=dateKey||ui.calSel||dayKey(new Date());
+  const subs=state.subjects;
+  let mode=subs.length?'topic':'custom';
+  openModal(`<h3>Plan study for ${fmtDay(dKey)}</h3>
+    <div class="mode-tabs" id="pl-mode">
+      ${subs.length?`<button type="button" class="${mode==='topic'?'on':''}" data-m="topic">✅ Syllabus Topic</button><button type="button" class="${mode==='unit'?'on':''}" data-m="unit">📦 Whole Unit</button>`:''}
+      <button type="button" class="${mode==='custom'?'on':''}" data-m="custom">✏️ Custom Task</button>
+    </div>
+    <div id="pl-syl" ${mode==='custom'?'hidden':''}>
+      <label class="lbl" for="pl-s">Subject</label>
+      <select id="pl-s" class="inp">${subs.map(s=>`<option value="${s.id}" ${s.id===state.active?'selected':''}>${s.emoji} ${esc(s.name)}</option>`).join('')}</select>
+      <label class="lbl" for="pl-u">Unit</label>
+      <select id="pl-u" class="inp"></select>
+      <div id="pl-tw" ${mode!=='topic'?'hidden':''}>
+        <label class="lbl">Pick topics to complete on ${fmtDay(dKey)}</label>
+        <div id="pl-tlist" class="ct-syl-box" style="max-height:28vh"></div>
+      </div>
+    </div>
+    <div id="pl-cust" ${mode==='custom'?'':'hidden'}>
+      <label class="lbl" for="pl-txt">Task description</label>
+      <input id="pl-txt" class="inp" maxlength="200" placeholder="e.g. Solve Unit 2 PYQs or revise formulas">
+    </div>
+    <div class="mactions"><span class="grow"></span><button type="button" class="btn" id="pl-no">Cancel</button><button type="button" class="btn primary" id="pl-ok">Add to Day Plan</button></div>`,m=>{
+    const fillTopics=()=>{
+      const s=getSubject($('#pl-s',m).value),u=s&&s.units.find(x=>x.id===$('#pl-u',m).value);
+      const box=$('#pl-tlist',m);if(!box)return;
+      if(!u||!u.topics.length){box.innerHTML='<div class="muted">No topics in this unit yet.</div>';return;}
+      box.innerHTML=u.topics.map(t=>`<label class="ct-t-item"><input type="checkbox" class="pl-tchk" value="${t.id}"><span>${esc(t.text)}${t.done?' ✅':''}</span></label>`).join('');
+    };
+    const fillUnits=()=>{
+      const s=getSubject($('#pl-s',m).value);if(!s)return;
+      $('#pl-u',m).innerHTML=s.units.map((u,i)=>`<option value="${u.id}">Unit ${i+1}: ${esc(u.name)}</option>`).join('');
+      fillTopics();
+    };
+    if(subs.length){fillUnits();$('#pl-s',m).onchange=fillUnits;$('#pl-u',m).onchange=fillTopics;}
+    $('#pl-mode',m).addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      mode=b.dataset.m;
+      $$('#pl-mode button',m).forEach(x=>x.classList.toggle('on',x===b));
+      $('#pl-syl',m).hidden=(mode==='custom');
+      $('#pl-tw',m).hidden=(mode!=='topic');
+      $('#pl-cust',m).hidden=(mode!=='custom');
+    });
+    $('#pl-no',m).onclick=closeModal;
+    $('#pl-ok',m).onclick=()=>{
+      if(!state.plan[dKey])state.plan[dKey]=[];
+      if(mode==='custom'){
+        const txt=($('#pl-txt',m).value||'').trim();if(!txt){$('#pl-txt',m).focus();return;}
+        state.plan[dKey].push({id:uid(),type:'custom',text:txt,done:false});
+      }else if(mode==='unit'){
+        const s=getSubject($('#pl-s',m).value),u=s&&s.units.find(x=>x.id===$('#pl-u',m).value);
+        if(!u)return;
+        state.plan[dKey].push({id:uid(),type:'unit',s:s.id,u:u.id,text:`Complete ${u.name}`,sub:s.name,done:false});
+      }else{
+        const s=getSubject($('#pl-s',m).value),u=s&&s.units.find(x=>x.id===$('#pl-u',m).value);
+        const chks=$$('.pl-tchk:checked',m);
+        if(!chks.length){toast('Tick at least one topic');return;}
+        chks.forEach(c=>{
+          const t=u.topics.find(x=>x.id===c.value);
+          if(t)state.plan[dKey].push({id:uid(),type:'topic',s:s.id,u:u.id,t:t.id,text:t.text,sub:`${s.name} · ${u.name}`,done:!!t.done});
+        });
+      }
+      save();closeModal();render();toast(`🗓️ Added to ${fmtDay(dKey)} plan`);
+    };
+  });
+}
+function todayPlanCard(){
+  const tk=dayKey(new Date()),list=state.plan[tk]||[];
+  const doneN=list.filter(x=>x.done).length;
+  const rows=list.length?list.map(it=>`<div class="plan-row ${it.done?'done':''}" data-d="${tk}" data-pid="${it.id}">
+    <button class="chk" role="checkbox" aria-checked="${it.done}" data-action="plan-toggle">${CHECK}</button>
+    <div class="plan-txt">${esc(it.text)}${it.sub?`<span class="plan-sub">${esc(it.sub)}</span>`:''}</div>
+    <button class="icon" data-action="plan-del" title="Remove">🗑️</button>
+  </div>`).join(''):'<div class="li"><span class="em">🗓️</span><div class="grow"><b>Nothing planned for today yet</b><small>Pick topics you want to finish today on your calendar planner.</small></div></div>';
+  return `<section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">Today's Day Plan ${list.length?`<span class="chip ${doneN===list.length?'green':'yellow'}" style="font-size:12px;vertical-align:middle">${doneN}/${list.length} done</span>`:''}</h2>
+      <div class="row">
+        <button class="btn sm primary" data-action="plan-add" data-d="${tk}">+ Plan topic</button>
+        <button class="btn sm" data-action="nav" data-view="calendar">Open Calendar</button>
+      </div>
+    </div>
+    <div class="plan-list" style="margin:0">${rows}</div>
+  </section>`;
+}
+function vCalendar(){
+  const y=ui.calYear,mo=ui.calMonth,today=dayKey(new Date()),sel=ui.calSel||today;
+  const first=new Date(y,mo,1),monthName=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const startOffset=(first.getDay()+6)%7; // Monday start
+  const startDate=new Date(y,mo,1-startOffset);
+
+  // Map recall due dates
+  const recMap={};
+  recallItems().forEach(x=>{
+    x.i.cps.forEach(c=>{if(!c.done){if(!recMap[c.due])recMap[c.due]=[];recMap[c.due].push(x);}});
+  });
+  // Map exams & CTs (both state.exams and legacy subject.exam)
+  const exMap={};
+  (state.exams||[]).forEach(ex=>{if(!exMap[ex.date])exMap[ex.date]=[];exMap[ex.date].push(ex);});
+  state.subjects.forEach(s=>{
+    if(s.exam){
+      if(!exMap[s.exam])exMap[s.exam]=[];
+      if(!exMap[s.exam].some(e=>e.s===s.id&&e.type==='exam'))exMap[s.exam].push({id:'leg-'+s.id,type:'exam',title:s.name+' Exam',s:s.id,date:s.exam,legacy:true});
+    }
+  });
+
+  let cells='';
+  for(let i=0;i<42;i++){
+    const d=new Date(startDate);d.setDate(startDate.getDate()+i);
+    const dk=dayKey(d);
+    const other=d.getMonth()!==mo;
+    const pl=state.plan[dk]||[],plDone=pl.filter(x=>x.done).length;
+    const exs=exMap[dk]||[],recs=recMap[dk]||[];
+    const tags=[];
+    exs.slice(0,2).forEach(ex=>tags.push(`<span class="cal-tag ${ex.type}">${ex.type==='exam'?'🎓':'📝'} ${esc(ex.title)}</span>`));
+    if(pl.length)tags.push(`<span class="cal-tag ${plDone===pl.length?'plan-done':'plan'}">✅ ${plDone}/${pl.length} plan</span>`);
+    if(recs.length)tags.push(`<span class="cal-tag rec">🧠 ${recs.length} recall</span>`);
+    cells+=`<button type="button" class="cal-cell ${other?'other':''} ${dk===today?'today':''} ${dk===sel?'sel':''}" data-action="cal-pick" data-d="${dk}">
+      <div class="cal-dnum"><span>${d.getDate()}</span>${dk===today?'<span style="font-size:10px">★</span>':''}</div>
+      <div class="cal-dots">${tags.join('')}</div>
+    </button>`;
+  }
+
+  // Selected day details
+  const selPlan=state.plan[sel]||[];
+  const selExams=(state.exams||[]).filter(e=>e.date===sel);
+  const selRecs=recMap[sel]||[];
+  const upcoming=(state.exams||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+
+  return `<div class="stack">
+    <section class="hero rhero" style="background:linear-gradient(135deg,#ffd93d,#ff9f1c)"><div>
+      <h1>Calendar & Day Planner</h1>
+      <p class="lead">Plan which topics to complete each day, schedule CTs & semester exams, and lock in CT-only syllabus study mode.</p>
+      <div class="row">
+        <button type="button" class="btn dark" data-action="plan-add" data-d="${sel}">+ Plan Topic for ${fmtDay(sel)}</button>
+        <button type="button" class="btn" data-action="exam-new" data-d="${sel}">📝 + Add CT / Exam</button>
+      </div>
+    </div></section>
+
+    <div class="cal-layout">
+      <section class="card">
+        <div class="cal-head">
+          <div class="cal-title">${esc(monthName)}</div>
+          <div class="row">
+            <button type="button" class="btn sm" data-action="cal-prev" aria-label="Previous month">◀</button>
+            <button type="button" class="btn sm" data-action="cal-today">Today</button>
+            <button type="button" class="btn sm" data-action="cal-next" aria-label="Next month">▶</button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<div class="cal-dow">${w}</div>`).join('')}
+          ${cells}
+        </div>
+        <div class="keybar" style="margin-top:14px">
+          <span class="cal-tag ct">📝 CT</span>
+          <span class="cal-tag exam">🎓 Exam</span>
+          <span class="cal-tag plan">✅ Day Plan</span>
+          <span class="cal-tag rec">🧠 Recall Due</span>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <h2 style="margin:0">Day Plan · ${fmtDay(sel)}</h2>
+            <button type="button" class="btn sm primary" data-action="plan-add" data-d="${sel}">+ Add topic</button>
+          </div>
+          ${selExams.length?`<div class="list" style="margin-bottom:10px">${selExams.map(ex=>{
+            const s=getSubject(ex.s),est=examProgress(ex);
+            return `<div class="li" style="background:rgba(255,159,28,.16)"><span class="em">${ex.type==='exam'?'🎓':'📝'}</span><div class="grow"><b>${esc(ex.title)} · ${esc(s?s.name:'')}</b><small>CT/Exam syllabus: ${est.done}/${est.total} (${est.pct}%)</small></div><button class="btn sm primary" data-action="study-ct" data-ex="${ex.id}">Study</button><button class="icon" data-action="exam-edit" data-ex="${ex.id}" title="Edit">✏️</button></div>`;
+          }).join('')}</div>`:''}
+          <div class="plan-list">
+            ${selPlan.length?selPlan.map(it=>`<div class="plan-row ${it.done?'done':''}" data-d="${sel}" data-pid="${it.id}">
+              <button class="chk" role="checkbox" aria-checked="${it.done}" data-action="plan-toggle">${CHECK}</button>
+              <div class="plan-txt">${esc(it.text)}${it.sub?`<span class="plan-sub">${esc(it.sub)}</span>`:''}</div>
+              <button class="icon" data-action="plan-del" title="Remove">🗑️</button>
+            </div>`).join(''):'<div class="empty-u">No topics planned for this day. Tap "+ Add topic" to plan your study targets.</div>'}
+          </div>
+          ${selRecs.length?`<div style="margin-top:12px"><b style="font-size:13px">🧠 Active Recalls due on ${fmtDay(sel)}:</b><div class="list" style="margin-top:6px">${selRecs.map(x=>`<div class="li"><span class="em">${x.s.emoji}</span><div class="grow"><b>${esc(x.t?x.t.text:x.u.name)}</b><small>${esc(x.s.name)}</small></div><button class="btn sm" data-action="recall-open" data-r="${x.r.id}">Recall</button></div>`).join('')}</div></div>`:''}
+          <div class="row" style="margin-top:12px">
+            <button type="button" class="btn sm" data-action="exam-new" data-d="${sel}">📝 Schedule CT / Exam on ${fmtDay(sel)}</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <h2 style="margin:0">Scheduled CTs & Exams</h2>
+            <button type="button" class="btn sm primary" data-action="exam-new">+ Add</button>
+          </div>
+          <div class="list">
+            ${upcoming.length?upcoming.map(ex=>{
+              const s=getSubject(ex.s),est=examProgress(ex),d=daysTo(ex.date);
+              const cls=d<0?'':d<=5?'red':d<=14?'orange':'green';
+              const dTxt=d<0?'Passed':d===0?'Today':d+'d left';
+              return `<div class="li"><span class="em">${ex.type==='exam'?'🎓':'📝'}</span>
+                <div class="grow"><b>${esc(ex.title)} · ${esc(s?s.name:'')}</b><small>📅 ${fmtDay(ex.date)} · ${est.total?`${est.done}/${est.total} topics (${est.pct}%)`:'No syllabus picked yet'}</small></div>
+                <span class="chip ${cls}">${dTxt}</span>
+                <button class="btn sm primary" data-action="study-ct" data-ex="${ex.id}" title="Open tracker showing ONLY this CT/Exam syllabus">Study</button>
+                <button class="icon" data-action="exam-edit" data-ex="${ex.id}" title="Edit">✏️</button>
+              </div>`;
+            }).join(''):'<div class="empty-u">No CTs or exams added yet. Add your CT-1, CT-2, or Semester Exams with their exact unit/topic syllabus!</div>'}
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>`;
+}
+
+
+/* ======================================================================
+   UPGRADE v3: Weak Topics & Subjects, Detailed Statistics, Auto Syllabus Extractor
+   ====================================================================== */
+
+/* ---------- Weak Subjects & Weak Topics Intelligence ---------- */
+function subjectAnalytics(s){
+  const st=sStats(s);
+  const allT=s.units.flatMap(u=>u.topics.map(t=>({u,t})));
+  const hardLeft=allT.filter(x=>x.t.diff===3&&!x.t.done).length;
+  const hardTotal=allT.filter(x=>x.t.diff===3).length;
+  const flaggedWeak=allT.filter(x=>x.t.weak&&!x.t.done).length;
+  const unitsRevised=s.units.filter(u=>u.revised).length;
+  const unitsExamReady=s.units.filter(u=>u.examReady).length;
+  const untouched=allT.filter(x=>!x.t.status).length;
+
+  // Next upcoming CT or Exam for urgency
+  const upcoming=(state.exams||[]).filter(ex=>ex.s===s.id&&daysTo(ex.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  let nearestDays=upcoming?daysTo(upcoming.date):(s.exam&&daysTo(s.exam)>=0?daysTo(s.exam):null);
+
+  // Health score (0 to 100): higher is stronger
+  let health=st.total?st.pct:100;
+  if(st.total){
+    const penLearn=Math.min(35,(st.learnAgain/st.total)*70);
+    const penRev=Math.min(18,(st.revise/st.total)*25);
+    const penHard=Math.min(20,(hardLeft/st.total)*45);
+    const penFlag=Math.min(18,(flaggedWeak/st.total)*40);
+    const bonusReady=s.units.length?Math.round((unitsExamReady/s.units.length)*12):0;
+    health=Math.max(0,Math.min(100,Math.round(health-penLearn-penRev-penHard-penFlag+bonusReady)));
+  }
+  if(s.weak)health=Math.min(health,45);
+
+  // Reasons why weak
+  const reasons=[];
+  if(s.weak)reasons.push({cls:'r',txt:'⚠️ Marked weak'});
+  if(st.total>0&&st.pct<50)reasons.push({cls:'r',txt:`Low coverage (${st.pct}%)`});
+  if(st.learnAgain>0)reasons.push({cls:'r',txt:`🔴 ${st.learnAgain} learn again`});
+  if(hardLeft>0)reasons.push({cls:'o',txt:`🔥 ${hardLeft} hard left`});
+  if(flaggedWeak>0)reasons.push({cls:'o',txt:`⚠️ ${flaggedWeak} weak topic${flaggedWeak>1?'s':''}`});
+  if(st.revise>=3)reasons.push({cls:'y',txt:`🟡 ${st.revise} to revise`});
+  if(nearestDays!==null&&nearestDays<=10&&st.pct<80)reasons.push({cls:'r',txt:`⏰ Exam/CT in ${nearestDays}d`});
+
+  const isWeak=s.weak||(st.total>0&&(health<60||st.learnAgain>=2||hardLeft>=2||flaggedWeak>=1||(nearestDays!==null&&nearestDays<=10&&st.pct<75)));
+  const level=health<40?'crit':health<65?'warn':health<85?'good':'strong';
+  const levelText=level==='crit'?'Critical':level==='warn'?'Needs Work':level==='good'?'On Track':'Strong';
+
+  return{s,st,hardLeft,hardTotal,flaggedWeak,unitsRevised,unitsExamReady,untouched,nearestDays,health,reasons,isWeak,level,levelText};
+}
+
+function getWeakTopics(){
+  const list=[];
+  state.subjects.forEach(s=>{
+    s.units.forEach(u=>{
+      u.topics.forEach(t=>{
+        const isLearn=t.status===1;
+        const isRev=t.status===2;
+        const isHard=(t.diff===3&&!t.done);
+        const isFlag=!!t.weak;
+        if(!isLearn&&!isRev&&!isHard&&!isFlag)return;
+        // Severity score for sorting (highest priority first)
+        let score=0;
+        if(isLearn)score+=50;
+        if(isFlag)score+=40;
+        if(isHard)score+=35;
+        if(isRev)score+=20;
+        if(t.star)score+=10;
+        if(s.weak)score+=10;
+        if(t.done&&isFlag)score-=25;
+        const tags=[];
+        if(isLearn)tags.push({cls:'r',txt:'🔴 Learn again'});
+        if(isFlag)tags.push({cls:'r',txt:'⚠️ Weak'});
+        if(isHard)tags.push({cls:'o',txt:'🔥 Hard'});
+        if(isRev)tags.push({cls:'y',txt:'🟡 Revise'});
+        if(t.star)tags.push({cls:'',txt:'⭐ Important'});
+        list.push({s,u,t,score,isLearn,isRev,isHard,isFlag,tags});
+      });
+    });
+  });
+  list.sort((a,b)=>b.score-a.score);
+  return list;
+}
+
+function weakOverviewCard(){
+  const subA=state.subjects.map(subjectAnalytics);
+  const weakSubs=subA.filter(x=>x.isWeak).sort((a,b)=>a.health-b.health);
+  const weakTops=getWeakTopics();
+  if(!weakSubs.length&&!weakTops.length){
+    return `<section class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">⚠️ Weak Topics & Subjects</h2>
+        <button class="btn sm" data-action="nav" data-view="stats">📊 Detailed Stats</button>
+      </div>
+      <div class="li"><span class="em">💪</span><div><b>No weak areas detected right now</b><small>Topics marked "1: Learn again", "Hard", "Revise", or flagged ⚠️ will automatically show up here for fast revision.</small></div></div>
+    </section>`;
+  }
+  const subRow=weakSubs.length?`<div style="margin-bottom:12px"><b style="font-size:13px;color:var(--muted)">WEAK SUBJECTS (${weakSubs.length})</b><div class="row" style="margin-top:6px">${weakSubs.slice(0,4).map(x=>`<button class="chip ${x.level==='crit'?'red':'orange'}" data-action="open-subject" data-s="${x.s.id}">${x.s.emoji} ${esc(x.s.name)} · ${x.health}% health</button>`).join('')}</div></div>`:'';
+  const topRows=weakTops.slice(0,4).map(x=>`<div class="weak-topic-row">
+    <span style="font-size:20px">${x.s.emoji}</span>
+    <div class="wt-main">
+      <b>${esc(x.t.text)}</b>
+      <small>${esc(x.s.name)} → ${esc(x.u.name)}</small>
+      <div class="weak-reasons" style="margin-top:4px">${x.tags.map(tg=>`<span class="wtag ${tg.cls}">${tg.txt}</span>`).join('')}</div>
+    </div>
+    <div class="wt-acts">
+      <button class="btn sm" data-action="weak-done" data-s="${x.s.id}" data-u="${x.u.id}" data-t="${x.t.id}" title="Mark Completed">✅</button>
+      <button class="btn sm" data-action="weak-recall" data-s="${x.s.id}" data-u="${x.u.id}" data-t="${x.t.id}" title="Add to Active Recall">🧠</button>
+      <button class="btn sm" data-action="weak-plan" data-s="${x.s.id}" data-u="${x.u.id}" data-t="${x.t.id}" title="Add to Today's Plan">📅</button>
+      <button class="btn sm" data-action="goto" data-s="${x.s.id}" data-u="${x.u.id}" title="Open in Tracker">↗</button>
+    </div>
+  </div>`).join('');
+
+  return `<section class="card" style="border-top:8px solid var(--red)">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">⚠️ Weak Topics & Subjects <span class="chip red" style="font-size:12px;vertical-align:middle">${weakTops.length} topic${weakTops.length===1?'':'s'}</span></h2>
+      <button class="btn sm primary" data-action="nav" data-view="stats">View All & Detailed Stats →</button>
+    </div>
+    ${subRow}
+    <div class="list">${topRows}</div>
+    ${weakTops.length>4?`<div style="margin-top:10px"><button class="btn sm" data-action="nav" data-view="stats">+ ${weakTops.length-4} more weak topics in Stats</button></div>`:''}
+  </section>`;
+}
+
+/* ---------- Detailed Statistics & Weak Areas Hub (📊 Stats Tab) ---------- */
+function vStats(){
+  const subs=state.subjects;
+  if(!subs.length)return emptyState();
+
+  const o=overall();
+  const subA=subs.map(subjectAnalytics).sort((a,b)=>a.health-b.health);
+  const weakSubs=subA.filter(x=>x.isWeak);
+  const allWeakTopics=getWeakTopics();
+
+  // Filter weak topics
+  const filteredWeak=allWeakTopics.filter(x=>{
+    if(ui.weakSubj!=='all'&&x.s.id!==ui.weakSubj)return false;
+    if(ui.weakFilter==='learn')return x.isLearn;
+    if(ui.weakFilter==='hard')return x.isHard;
+    if(ui.weakFilter==='revise')return x.isRev;
+    if(ui.weakFilter==='flagged')return x.isFlag;
+    return true;
+  });
+
+  // Global metrics
+  const allTopics=subs.flatMap(s=>s.units.flatMap(u=>u.topics));
+  const allUnits=subs.flatMap(s=>s.units);
+  const totalT=allTopics.length;
+  const cDone=allTopics.filter(t=>t.done||t.status===3).length;
+  const cRev=allTopics.filter(t=>t.status===2).length;
+  const cLearn=allTopics.filter(t=>t.status===1).length;
+  const cNone=Math.max(0,totalT-cDone-cRev-cLearn);
+
+  const totalMins=Object.values(state.mins).reduce((a,b)=>a+b,0);
+  const totalHrs=(totalMins/60).toFixed(1);
+  const totalSess=Object.values(state.sess).reduce((a,b)=>a+b,0);
+  const actSet=activeDays();
+  const days30=lastDays(30);
+  const activeIn30=days30.filter(d=>actSet.has(d.key)).length;
+  const consistency30=Math.round((activeIn30/30)*100);
+
+  const byDay=topicsByDay();
+  const days14=lastDays(14);
+  const topics14=days14.reduce((a,d)=>a+(byDay[d.key]||0),0);
+  const mins14=days14.reduce((a,d)=>a+(state.mins[d.key]||0),0);
+  const activeTopicDays14=days14.filter(d=>(byDay[d.key]||0)>0).length;
+  const velocity=activeTopicDays14?(topics14/activeTopicDays14):0;
+  const leftT=totalT-cDone;
+  const estDaysFinish=velocity>0&&leftT>0?Math.ceil(leftT/velocity):null;
+
+  const rStats=recallStats();
+  const unitsRev=allUnits.filter(u=>u.revised).length;
+  const unitsReady=allUnits.filter(u=>u.examReady).length;
+
+  // Planner hit rate
+  let planTotal=0,planDone=0;
+  Object.values(state.plan||{}).forEach(arr=>arr.forEach(it=>{planTotal++;if(it.done)planDone++;}));
+  const planRate=planTotal?Math.round((planDone/planTotal)*100):0;
+
+  // Trend chart data (14 or 30 days)
+  const rng=ui.statsRange===30?30:14;
+  const tDays=lastDays(rng);
+  const isFocus=ui.statsMetric==='focus';
+  const tVals=tDays.map(d=>{
+    const dt=new Date(d.key+'T00:00:00');
+    return{
+      key:d.key,
+      v:isFocus?(state.mins[d.key]||0):(byDay[d.key]||0),
+      lbl:rng===14?dt.getDate()+'/'+ (dt.getMonth()+1):(dt.getDate()%3===1||d.isToday?String(dt.getDate()):''),
+      title:`${fmtDay(d.key)}: ${isFocus?(state.mins[d.key]||0)+' min':(byDay[d.key]||0)+' topics'}`,
+      today:d.isToday
+    };
+  });
+  const tMax=Math.max(isFocus?30:3,...tVals.map(x=>x.v));
+  const tSum=tVals.reduce((a,x)=>a+x.v,0);
+  const tAvg=(tSum/rng).toFixed(1);
+  const tPeak=tVals.reduce((best,x)=>x.v>best.v?x:best,{v:0,key:''});
+
+  // Day of week breakdown (Mon..Sun)
+  const dowNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dowTopics=[0,0,0,0,0,0,0];
+  const dowMins=[0,0,0,0,0,0,0];
+  Object.entries(byDay).forEach(([k,v])=>{const i=(new Date(k+'T00:00:00').getDay()+6)%7;dowTopics[i]+=v;});
+  Object.entries(state.mins).forEach(([k,v])=>{const i=(new Date(k+'T00:00:00').getDay()+6)%7;dowMins[i]+=v;});
+  const dowMax=Math.max(1,...dowTopics.map((t,i)=>t*10+dowMins[i]));
+  const bestDowIdx=dowTopics.map((t,i)=>t*10+dowMins[i]).reduce((bi,val,i,arr)=>val>arr[bi]?i:bi,0);
+  const hasDowData=dowTopics.some(x=>x>0)||dowMins.some(x=>x>0);
+
+  // Difficulty breakdown
+  const diffs=[
+    {d:3,name:'🔥 Hard',c:'#ff5a5f'},
+    {d:2,name:'🟠 Medium',c:'#ff9f1c'},
+    {d:1,name:'🟢 Easy',c:'#8ad94b'},
+    {d:0,name:'⚪ Unrated',c:'#a3b3de'}
+  ].map(x=>{
+    const items=allTopics.filter(t=>(t.diff||0)===x.d);
+    const dn=items.filter(t=>t.done||t.status===3).length;
+    return{...x,total:items.length,done:dn,pct:items.length?Math.round((dn/items.length)*100):0};
+  });
+
+  // Status stacked bar widths
+  const pDone=totalT?(cDone/totalT*100):0;
+  const pRev=totalT?(cRev/totalT*100):0;
+  const pLearn=totalT?(cLearn/totalT*100):0;
+
+  // Weak subjects HTML
+  const weakSubsHtml=weakSubs.length?`<div class="weak-grid">${weakSubs.map(x=>`<div class="weak-sub-card ${x.level==='crit'?'':'warn-lvl'}">
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:8px"><span style="font-size:24px">${x.s.emoji}</span><div><b style="display:block;font-size:16px">${esc(x.s.name)}</b><small class="muted">${x.st.done}/${x.st.total} done (${x.st.pct}%)</small></div></div>
+      <span class="health-pill ${x.level}">${x.health}% ${x.levelText}</span>
+    </div>
+    ${bar('ws-'+x.s.id,x.health,'thin')}
+    <div class="weak-reasons">${x.reasons.map(r=>`<span class="wtag ${r.cls}">${r.txt}</span>`).join('')}</div>
+    <div class="row">
+      <button class="btn sm primary" data-action="open-subject" data-s="${x.s.id}">Open Subject</button>
+      <button class="btn sm" data-action="focus-subject" data-s="${x.s.id}">⏱️ Focus</button>
+      <button class="btn sm" data-action="toggle-weak-subj-id" data-s="${x.s.id}">${x.s.weak?'Unmark Weak':'Pin Weak'}</button>
+    </div>
+  </div>`).join('')}</div>`:`<div class="li"><span class="em">🏆</span><div><b>All subjects are looking healthy!</b><small>You can still manually pin any tough subject using "⚠️ Mark Weak" inside the Tracker.</small></div></div>`;
+
+  // Weak topics HTML
+  const wfChips=[
+    ['all',`All (${allWeakTopics.length})`],
+    ['learn',`🔴 Learn again (${allWeakTopics.filter(x=>x.isLearn).length})`],
+    ['hard',`🔥 Hard (${allWeakTopics.filter(x=>x.isHard).length})`],
+    ['revise',`🟡 Revise (${allWeakTopics.filter(x=>x.isRev).length})`],
+    ['flagged',`⚠️ Flagged (${allWeakTopics.filter(x=>x.isFlag).length})`]
+  ].map(f=>`<button class="fchip ${ui.weakFilter===f[0]?'on':''}" data-action="weak-filter" data-f="${f[0]}">${f[1]}</button>`).join('');
+
+  const weakTopicsHtml=filteredWeak.length?`<div class="list">${filteredWeak.map(x=>`<div class="weak-topic-row">
+    <span style="font-size:21px">${x.s.emoji}</span>
+    <div class="wt-main">
+      <b>${esc(x.t.text)}</b>
+      <small>${esc(x.s.name)} → ${esc(x.u.name)}</small>
+      <div class="weak-reasons" style="margin-top:4px">${x.tags.map(tg=>`<span class="wtag ${tg.cls}">${tg.txt}</span>`).join('')}</div>
+    </div>
+    <div class="wt-acts">
+      <button class="btn sm primary" data-action="weak-done" data-s="${x.s.id}" data-u="${x.u.id}" data-t="${x.t.id}" title="Mark Completed">✅ Done</button>
+      <button class="btn sm" data-action="weak-recall" data-s="${x.s.id}" data-u="${x.u.id}" data-t="${x.t.id}" title="Add to Active Recall">🧠 Recall</button>
+      <button class="btn sm" data-action="weak-plan" data-s="${x.s.id}" data-u="${x.u.id}" data-t="${x.t.id}" title="Plan for today">📅 Today</button>
+      <button class="btn sm" data-action="goto" data-s="${x.s.id}" data-u="${x.u.id}" title="Jump to Tracker">↗</button>
+    </div>
+  </div>`).join('')}</div>`:`<div class="empty-u">No weak topics in this filter. Nice work!</div>`;
+
+  // Detailed Subject Analytics Table
+  const subjRows=subA.map(x=>`<tr>
+    <td><button class="linkbtn" style="text-align:left;font-size:14px;font-weight:900;text-decoration:none" data-action="open-subject" data-s="${x.s.id}">${x.s.emoji} ${esc(x.s.name)}${x.s.weak?' ⚠️':''}</button></td>
+    <td><span class="health-pill ${x.level}">${x.health}% ${x.levelText}</span></td>
+    <td><b>${x.st.pct}%</b> <span class="muted">(${x.st.done}/${x.st.total})</span></td>
+    <td style="color:var(--red);font-weight:800">${x.st.learnAgain}</td>
+    <td style="font-weight:800">${x.st.revise}</td>
+    <td style="font-weight:800">${x.hardLeft}/${x.hardTotal}</td>
+    <td>${x.unitsRevised}/${x.s.units.length} rev · ${x.unitsExamReady} ready</td>
+    <td><span class="muted">${esc(pace(x.s))}</span></td>
+  </tr>`).join('');
+
+  // CT / Exam readiness list
+  const exams=(state.exams||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const ctReadiness=exams.length?`<div class="list">${exams.map(ex=>{
+    const s=getSubject(ex.s),est=examProgress(ex),d=daysTo(ex.date);
+    return `<div class="li">
+      <span class="em">${ex.type==='exam'?'🎓':'📝'}</span>
+      <div class="grow">
+        <b>${esc(ex.title)} · ${esc(s?s.name:'')} <span class="muted" style="font-weight:600">(${fmtDay(ex.date)}, ${d<0?'passed':d===0?'today':d+'d left'})</span></b>
+        ${bar('stct-'+ex.id,est.pct,'thin')}
+        <small>${est.done} of ${est.total} syllabus topics completed (${est.pct}%)</small>
+      </div>
+      <button class="btn sm primary" data-action="study-ct" data-ex="${ex.id}">Study</button>
+    </div>`;
+  }).join('')}</div>`:'<div class="empty-u">No CTs or exams scheduled yet. Add them in the Plan tab to track readiness here.</div>';
+
+  return `<div class="stack">
+    <section class="hero rhero" style="background:linear-gradient(135deg,#8b6cff,#3a86ff);color:#fff">
+      <div>
+        <h1>Analytics & Weak Areas</h1>
+        <p class="lead" style="color:rgba(255,255,255,.92)">Spot weak subjects and tricky topics instantly, track your study velocity, and see your real exam readiness.</p>
+        <div class="tally">
+          <span>⚠️ ${weakSubs.length} weak subject${weakSubs.length===1?'':'s'}</span>
+          <span>🎯 ${allWeakTopics.length} weak topic${allWeakTopics.length===1?'':'s'}</span>
+          <span>📈 ${consistency30}% 30-day consistency</span>
+          <span>⚡ ${velocity?velocity.toFixed(1):'0'} topics/active day</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. WEAK SUBJECTS -->
+    <section class="card" style="border-top:8px solid var(--red)">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">⚠️ Weak Subjects</h2>
+          <p class="sub" style="margin:2px 0 0">Ranked by Subject Health Score (coverage, learn-again count, hard topics & exam proximity).</p>
+        </div>
+      </div>
+      ${weakSubsHtml}
+    </section>
+
+    <!-- 2. WEAK TOPICS -->
+    <section class="card" style="border-top:8px solid var(--orange)">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">🎯 Weak Topics Queue</h2>
+          <p class="sub" style="margin:2px 0 0">Sorted by highest priority first. Fix them with 1-click Done, Active Recall, or Today's Day Plan.</p>
+        </div>
+        <select id="weak-subj-sel" class="inp" style="width:auto;padding:7px 12px" aria-label="Filter weak topics by subject">
+          <option value="all" ${ui.weakSubj==='all'?'selected':''}>All subjects</option>
+          ${subs.map(s=>`<option value="${s.id}" ${ui.weakSubj===s.id?'selected':''}>${s.emoji} ${esc(s.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row" style="margin-bottom:12px">${wfChips}</div>
+      ${weakTopicsHtml}
+    </section>
+
+    <!-- 3. DETAILED KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-top"><span>SYLLABUS COVERED</span><span>📚</span></div><div class="kpi-val">${o.pct}%</div><div class="kpi-sub">${cDone} done · ${leftT} remaining</div></div>
+      <div class="kpi"><div class="kpi-top"><span>TOTAL FOCUS TIME</span><span>⏱️</span></div><div class="kpi-val">${totalHrs}h</div><div class="kpi-sub">${totalMins} min across ${totalSess} sessions</div></div>
+      <div class="kpi"><div class="kpi-top"><span>STUDY VELOCITY</span><span>🚀</span></div><div class="kpi-val">${velocity?velocity.toFixed(1):'0'}<small style="font-size:14px">/day</small></div><div class="kpi-sub">${estDaysFinish?`~${estDaysFinish} active day${estDaysFinish>1?'s':''} to finish`:(leftT===0&&totalT>0?'Syllabus complete!':'Complete topics to estimate')}</div></div>
+      <div class="kpi"><div class="kpi-top"><span>30-DAY CONSISTENCY</span><span>🔥</span></div><div class="kpi-val">${consistency30}%</div><div class="kpi-sub">${activeIn30}/30 active · Best streak ${Math.max(longestStreak(),streak())}d</div></div>
+      <div class="kpi"><div class="kpi-top"><span>EXAM READINESS</span><span>👑</span></div><div class="kpi-val">${unitsReady}/${allUnits.length}</div><div class="kpi-sub">${unitsRev}/${allUnits.length} units revised</div></div>
+      <div class="kpi"><div class="kpi-top"><span>ACTIVE RECALL</span><span>🧠</span></div><div class="kpi-val">${rStats.checks}</div><div class="kpi-sub">${rStats.mastered} locked in · ${state.stats.perfectRecalls||0} flawless</div></div>
+      <div class="kpi"><div class="kpi-top"><span>PLANNER HIT RATE</span><span>🗓️</span></div><div class="kpi-val">${planTotal?planRate+'%':'—'}</div><div class="kpi-sub">${planDone} of ${planTotal} planned tasks done</div></div>
+      <div class="kpi"><div class="kpi-top"><span>LAST 14D FOCUS</span><span>🎧</span></div><div class="kpi-val">${Math.round(mins14/14)}m</div><div class="kpi-sub">avg/day (${mins14} min in 14d)</div></div>
+    </section>
+
+    <!-- 4. ACTIVITY TREND CHART (14 / 30 DAYS) -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <div>
+          <h2 style="margin:0">Study Activity Trend</h2>
+          <p class="sub" style="margin:2px 0 0">Total: <b>${tSum} ${isFocus?'min':'topics'}</b> · Avg: <b>${tAvg}/day</b>${tPeak.v?` · Peak: <b>${tPeak.v} on ${fmtDay(tPeak.key)}</b>`:''}</p>
+        </div>
+        <div class="row">
+          <div class="modes" style="padding:3px">
+            <button class="${!isFocus?'on':''}" data-action="stats-metric" data-m="topics" style="padding:5px 10px;font-size:12px">Topics</button>
+            <button class="${isFocus?'on':''}" data-action="stats-metric" data-m="focus" style="padding:5px 10px;font-size:12px">Focus min</button>
+          </div>
+          <div class="modes" style="padding:3px">
+            <button class="${rng===14?'on':''}" data-action="stats-range" data-r="14" style="padding:5px 10px;font-size:12px">14D</button>
+            <button class="${rng===30?'on':''}" data-action="stats-range" data-r="30" style="padding:5px 10px;font-size:12px">30D</button>
+          </div>
+        </div>
+      </div>
+      <div class="trend-chart" style="grid-template-columns:repeat(${rng},minmax(0,1fr))">
+        ${tVals.map(x=>`<div class="trend-col ${x.today?'today':''} ${isFocus?'focus-mode':''}" title="${esc(x.title)}">
+          <span class="trend-v">${x.v||''}</span>
+          <div class="trend-b"><i class="${x.v?'':'z'}" style="height:${x.v/tMax*100}%"></i></div>
+          <span class="trend-l">${x.lbl}</span>
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <!-- 5. STATUS & DIFFICULTY BREAKDOWN -->
+    <section class="cols">
+      <div class="card">
+        <h2>Topic Status Breakdown</h2>
+        <p class="sub">Distribution across your entire syllabus (${totalT} topics).</p>
+        <div class="stack-bar" role="img" aria-label="Topic status distribution">
+          <span style="width:${pDone}%;background:var(--green)" title="Completed: ${cDone}"></span>
+          <span style="width:${pRev}%;background:var(--yellow)" title="Revise it: ${cRev}"></span>
+          <span style="width:${pLearn}%;background:var(--red)" title="Learn again: ${cLearn}"></span>
+        </div>
+        <div class="legend">
+          <div><i style="background:var(--green)"></i><b>${cDone}</b> Completed (${totalT?Math.round(pDone):0}%)</div>
+          <div><i style="background:var(--yellow)"></i><b>${cRev}</b> Revise it (${totalT?Math.round(pRev):0}%)</div>
+          <div><i style="background:var(--red)"></i><b>${cLearn}</b> Need to learn again (${totalT?Math.round(pLearn):0}%)</div>
+          <div><i style="background:var(--track)"></i><b>${cNone}</b> Not started yet (${totalT?Math.round(cNone/totalT*100):0}%)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Completion by Difficulty</h2>
+        <p class="sub">See how well you're conquering Hard vs Easy topics.</p>
+        <div class="diff-rows">
+          ${diffs.map(x=>`<div class="diff-row">
+            <div class="diff-row-h"><span>${x.name}</span><span>${x.done}/${x.total} (${x.pct}%)</span></div>
+            <div class="bar thin"><div class="fill" data-k="df-${x.d}" data-w="${x.pct}" style="width:0;background-color:${x.c}"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SUBJECT-BY-SUBJECT ANALYTICS TABLE -->
+    <section class="card">
+      <h2>Subject-by-Subject Detailed Analytics</h2>
+      <p class="sub">Sorted from lowest Health Score to highest so you know where to put your hours next.</p>
+      <div class="stat-table-wrap">
+        <table class="stat-tbl">
+          <thead><tr><th>Subject</th><th>Health</th><th>Coverage</th><th>🔴 Learn</th><th>🟡 Revise</th><th>🔥 Hard Left</th><th>Units</th><th>Daily Pace</th></tr></thead>
+          <tbody>${subjRows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. DAY OF WEEK PATTERN & CT READINESS -->
+    <section class="cols">
+      <div class="card">
+        <h2>Most Productive Days</h2>
+        <p class="sub">${hasDowData?`Your strongest study day is <b>${dowNames[bestDowIdx]}</b> (${dowTopics[bestDowIdx]} topics, ${dowMins[bestDowIdx]} focus min).`:'Complete topics or focus sessions to see your weekly pattern.'}</p>
+        <div class="wk" style="height:160px">
+          ${dowNames.map((nm,i)=>{
+            const sc=dowTopics[i]*10+dowMins[i];
+            const best=hasDowData&&i===bestDowIdx;
+            return `<div class="wk-c ${best?'today':''}" title="${nm}: ${dowTopics[i]} topics, ${dowMins[i]} focus min">
+              <span class="wk-v">${dowTopics[i]||dowMins[i]?(dowTopics[i]+'t'):''}</span>
+              <div class="wk-bar"><i class="${sc?'':'z'}" style="height:${sc/dowMax*100}%"></i></div>
+              <small>${nm}</small>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>CT & Exam Syllabus Readiness</h2>
+        <p class="sub">Progress strictly on scheduled test syllabi.</p>
+        ${ctReadiness}
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---------- Automatic Syllabus Extractor (Units & Topics) ---------- */
+function guessEmoji(name){
+  const n=(name||'').toLowerCase();
+  if(/math|calcul|algebra|matrix|probab|stat/.test(n))return '📐';
+  if(/chem|polymer|electro|spectro/.test(n))return '🧪';
+  if(/phys|optic|quantum|laser|mech|thermo/.test(n))return '⚙️';
+  if(/electr|circuit|diode|transist|signal|digital/.test(n))return '⚡';
+  if(/comp|data|algo|program|python|java|c\b|os|dbms|web|ai|ml|soft/.test(n))return '💻';
+  if(/bio|med|anat/.test(n))return '🔬';
+  if(/econ|account|finan|gst|manag|busin/.test(n))return '📊';
+  if(/eng|comm|soft skill|human/.test(n))return '📖';
+  return '📚';
+}
+
+function splitRespectingParens(str,delimsRegex){
+  const out=[];let cur='',depth=0;
+  for(let i=0;i<str.length;i++){
+    const ch=str[i];
+    if(ch==='('||ch==='[')depth++;
+    else if((ch===')'||ch===']')&&depth>0)depth--;
+    if(depth===0){
+      const rest=str.slice(i);
+      const m=rest.match(delimsRegex);
+      if(m&&m.index===0){
+        if(cur.trim())out.push(cur.trim());
+        cur='';
+        i+=m[0].length-1;
+        continue;
+      }
+    }
+    cur+=ch;
+  }
+  if(cur.trim())out.push(cur.trim());
+  return out;
+}
+
+function cleanTopicText(s){
+  let t=String(s||'').replace(/\s+/g,' ').trim();
+  // Remove leading bullets / numbering
+  t=t.replace(/^(?:[-*•▪●‣–—]+|\(?\d+[.)]|\(?[a-zA-Z][.)])\s+/,'').trim();
+  // Remove trailing punctuation & lecture hour tags
+  t=t.replace(/[\[(]\s*\d+\s*(?:hrs?|hours?|lect(?:ures?)?|periods?)\s*[\])]\.?$/i,'').trim();
+  t=t.replace(/[;,:.\-–—]+$/,'').trim();
+  return t.slice(0,500);
+}
+
+function splitTopicsSmart(rawBlock,mode){
+  const lines=rawBlock.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').map(l=>l.trim()).filter(Boolean);
+  // Filter out pure noise lines like "Page 1 of 3", "8 Hours", "CO1"
+  const cleanLines=lines.filter(l=>!/^(?:page\s*\d+|co\s*\d+|\d+\s*(?:hrs?|hours?|lectures?)|l\s*[-:]\s*t\s*[-:]\s*p|credits?\s*[:=]?\s*\d+|bloom.?s?\s*level)/i.test(l));
+  if(!cleanLines.length)return[];
+
+  let pieces=[];
+  if(mode==='lines'){
+    pieces=cleanLines;
+  }else if(mode==='punct'){
+    const joined=cleanLines.join(' ');
+    // Split on semicolon, comma, bullet, or period+space (avoiding e.g., i.e., etc., vs., Dr., Fig.)
+    pieces=splitRespectingParens(joined,/^(?:[;•▪●‣]|,\s*|\.(?!\s*(?:g\.|e\.|tc\.|s\.))\s+(?=[A-Z0-9]))/);
+  }else{
+    // AUTO SMART MODE:
+    // If lines are mostly short/bulleted items, treat each line as a topic (also splitting inline semicolons/heavy comma lists)
+    const bulletLines=cleanLines.filter(l=>/^(?:[-*•▪●‣–]|\d+[.)]|[a-z][.)])\s+/.test(l)).length;
+    const avgLen=cleanLines.reduce((a,l)=>a+l.length,0)/cleanLines.length;
+    const totalCommas=cleanLines.reduce((a,l)=>a+(l.match(/[,;]/g)||[]).length,0);
+
+    if(bulletLines>=cleanLines.length*0.5&&avgLen<110){
+      cleanLines.forEach(l=>{
+        const stripped=l.replace(/^(?:[-*•▪●‣–]|\d+[.)]|[a-z][.)])\s+/,'');
+        if(stripped.length>95&&/[,;]/.test(stripped)){
+          pieces.push(...splitRespectingParens(stripped,/^(?:[;]|,\s+)/));
+        }else{
+          pieces.push(stripped);
+        }
+      });
+    }else if(cleanLines.length<=3&&totalCommas>=2){
+      // Classic university paragraph per unit (e.g. AKTU syllabus style)
+      const joined=cleanLines.join(' ');
+      pieces=splitRespectingParens(joined,/^(?:[;•▪●‣]|,\s+|\.\s+(?=[A-Z]))/);
+    }else{
+      // Mixed: inspect each line
+      cleanLines.forEach(l=>{
+        const commas=(l.match(/[,;]/g)||[]).length;
+        if((commas>=2&&l.length>65)||l.includes(';')){
+          pieces.push(...splitRespectingParens(l,/^(?:[;•▪●‣]|,\s+|\.\s+(?=[A-Z]))/));
+        }else{
+          pieces.push(l);
+        }
+      });
+    }
+  }
+
+  // Clean, filter junk, deduplicate
+  const seen=new Set(),out=[];
+  pieces.forEach(p=>{
+    const c=cleanTopicText(p);
+    if(!c||c.length<2)return;
+    if(/^(?:and|or|etc|topics?|syllabus|unit|module|chapter|hours?|lectures?)$/i.test(c))return;
+    const key=c.toLowerCase();
+    if(!seen.has(key)){seen.add(key);out.push(c);}
+  });
+  return out;
+}
+
+function parseSyllabusText(rawText,splitMode){
+  const text=String(rawText||'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  const lines=text.split('\n');
+  // Matches: Unit 1, UNIT-I:, Module 2 - Title, Chapter III (8 hrs), Unit 4: Title: topics...
+  const unitRe=/^\s*(?:unit|module|chapter|part|section)\s*[-:.#]?\s*([0-9]+|[ivxlcdm]+)\b\s*[-:.)–—]?\s*(.*)$/i;
+
+  let subjectName='';
+  const units=[];
+  let cur=null;
+  const preLines=[];
+
+  lines.forEach(rawLine=>{
+    const line=rawLine.trim();
+    if(!line)return;
+    const m=line.match(unitRe);
+    if(m){
+      const numStr=m[1];
+      let rest=(m[2]||'').trim();
+      // Strip trailing lecture/hour tags from unit title
+      rest=rest.replace(/[\[(]\s*\d+\s*(?:hrs?|hours?|lect(?:ures?)?|periods?)\s*[\])]/ig,'').trim();
+      let uName=`Unit ${numStr}`;
+      let inlineTopics='';
+      if(rest){
+        // Check if rest has "Title: topic1, topic2, ..." or "Title - topic1, topic2"
+        const colonIdx=rest.indexOf(':');
+        if(colonIdx>2&&colonIdx<65&&rest.length-colonIdx>15){
+          uName=rest.slice(0,colonIdx).trim();
+          inlineTopics=rest.slice(colonIdx+1).trim();
+        }else if((rest.match(/[,;]/g)||[]).length>=2&&rest.length>55){
+          // Whole line after "Unit 1:" is actually topics
+          inlineTopics=rest;
+        }else{
+          uName=rest.replace(/[:.\-–—]+$/,'').trim()||uName;
+        }
+      }
+      cur={name:uName,rawLines:inlineTopics?[inlineTopics]:[],genericName:(!rest||uName===`Unit ${numStr}`)};
+      units.push(cur);
+    }else if(cur){
+      // If unit header had no title (e.g. "Unit I" alone on line 1, and line 2 is "Matrices:" or short title without commas)
+      if(cur.genericName&&cur.rawLines.length===0&&line.length<=65&&!/[,;]/.test(line)&&!/^(?:[-*•]|\d+[.)])/.test(line)){
+        cur.name=line.replace(/[:.\-–—]+$/,'').trim();
+        cur.genericName=false;
+      }else if(cur.genericName&&cur.rawLines.length===0&&line.includes(':')){
+        const ci=line.indexOf(':');
+        if(ci>2&&ci<55){
+          cur.name=line.slice(0,ci).trim();
+          cur.genericName=false;
+          const after=line.slice(ci+1).trim();
+          if(after)cur.rawLines.push(after);
+        }else{
+          cur.rawLines.push(line);
+        }
+      }else{
+        cur.rawLines.push(line);
+      }
+    }else{
+      preLines.push(line);
+    }
+  });
+
+  // Detect subject name from lines before first unit
+  for(const pl of preLines){
+    const sm=pl.match(/^(?:subject|course|paper|title)\s*(?:name|title)?\s*[:\-–]\s*(.+)$/i);
+    if(sm&&sm[1].trim().length>=2){subjectName=sm[1].trim().slice(0,60);break;}
+  }
+  if(!subjectName&&preLines.length){
+    const cand=preLines.find(l=>l.length>=3&&l.length<=70&&!/^(?:syllabus|b\.?tech|semester|aktu|credits|l-t-p|course\s*code)/i.test(l));
+    if(cand)subjectName=cand.replace(/^[A-Z]{2,5}\s*[-:]?\s*\d{2,4}\s*[-:]?\s*/,'').trim().slice(0,60);
+  }
+
+  // Fallback: if no "Unit X" headers were found, try splitting by blank-line blocks or numbered headings
+  if(!units.length&&text.trim()){
+    const blocks=text.trim().split(/\n\s*\n+/).map(b=>b.trim()).filter(Boolean);
+    if(blocks.length>1){
+      blocks.forEach((b,idx)=>{
+        const bl=b.split('\n').map(x=>x.trim()).filter(Boolean);
+        let nm=`Unit ${idx+1}`,body=b;
+        if(bl.length>1&&bl[0].length<=65&&!/[,;]/.test(bl[0])){
+          nm=bl[0].replace(/[:.\-–—]+$/,'').trim();
+          body=bl.slice(1).join('\n');
+        }
+        units.push({name:nm,rawLines:[body]});
+      });
+    }else{
+      units.push({name:'Unit 1',rawLines:[text.trim()]});
+    }
+  }
+
+  const parsedUnits=units.map((u,idx)=>({
+    name:u.name||`Unit ${idx+1}`,
+    topics:splitTopicsSmart(u.rawLines.join('\n'),splitMode||'auto')
+  })).filter(u=>u.name);
+
+  return{subjectName,units:parsedUnits};
+}
+
+const SAMPLE_SYLLABUS_TEXT=`Subject: Engineering Chemistry
+Unit 1: Atomic and Molecular Structure
+Molecular orbital theory, Linear combination of atomic orbitals (LCAO), Energy level diagrams for homonuclear and heteronuclear diatomic molecules, Crystal field theory, Liquid crystals and their applications, Graphite and fullerene.
+
+Unit 2: Spectroscopic Techniques and Applications
+Principles of spectroscopy, UV-Visible spectroscopy, IR spectroscopy (vibrational modes, functional group region), Nuclear Magnetic Resonance (NMR) spectroscopy, Chemical shift and spin-spin splitting.
+
+Unit 3: Electrochemistry and Batteries
+Nernst equation and applications, Reference electrodes (Calomel and Glass electrode), Corrosion causes and prevention, Lead-acid storage battery, Lithium-ion batteries, Fuel cells.
+
+Unit 4: Water Technology and Fuels
+Hardness of water (EDTA method), Boiler troubles (scale, sludge, priming and foaming), Water softening (Zeolite and Ion-exchange process), Calorific value (HCV and LCV), Bomb calorimeter, Proximate and ultimate analysis of coal.
+
+Unit 5: Polymers
+Classification of polymers, Addition and condensation polymerization, Preparation and applications of Nylon-6,6, Bakelite, Conducting polymers, Biodegradable polymers.`;
+
+async function extractTextFromUploadedFile(file){
+  const nm=(file.name||'').toLowerCase();
+  if(nm.endsWith('.pdf')||file.type==='application/pdf'){
+    toast('⏳ Reading PDF file...');
+    try{
+      const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+      const buf=await file.arrayBuffer();
+      const doc=await pdfjs.getDocument({data:buf}).promise;
+      let full='';
+      for(let p=1;p<=doc.numPages;p++){
+        const page=await doc.getPage(p);
+        const content=await page.getTextContent();
+        let lastY=null,line='';
+        content.items.forEach(it=>{
+          const y=it.transform?Math.round(it.transform[5]):null;
+          if(lastY!==null&&y!==null&&Math.abs(y-lastY)>4){full+=line.trim()+'\n';line='';}
+          line+=(it.str||'')+' ';
+          lastY=y;
+        });
+        if(line.trim())full+=line.trim()+'\n';
+        full+='\n';
+      }
+      return full.trim();
+    }catch(err){
+      toast('Could not parse PDF directly (needs internet). Copy-paste the syllabus text into the box instead!');
+      return null;
+    }
+  }
+  return await file.text();
+}
+
+function autoExtractModal(targetSubjId){
+  const existingSubj=targetSubjId?getSubject(targetSubjId):null;
+  let targetMode=existingSubj?'existing':'new';
+  let splitMode='auto';
+  let parsed={subjectName:'',units:[]};
+  let chosenEmoji=existingSubj?existingSubj.emoji:'📚';
+  let chosenColor=existingSubj?existingSubj.color:COLORS[state.subjects.length%COLORS.length];
+  let userEditedName=false;
+
+  const m=openModal(`<h3>✨ Auto-Extract Syllabus</h3>
+    <p class="muted" style="font-size:13px;margin:2px 0 8px">Paste your full university syllabus or upload a <b>.txt / .md / .pdf</b> file. SyllabusPal automatically detects every <b>Unit</b> and extracts its <b>Topics</b>.</p>
+
+    <div class="ext-drop">
+      <input type="file" id="ext-file" accept=".txt,.md,.pdf,text/plain,application/pdf" hidden>
+      <button type="button" class="btn sm primary" id="ext-upload">📄 Upload PDF / TXT</button>
+      <button type="button" class="btn sm" id="ext-sample">📋 Try Sample Syllabus</button>
+      <span class="grow"></span>
+      <select id="ext-split" class="inp" style="width:auto;padding:5px 10px;font-size:13px" aria-label="Topic split mode">
+        <option value="auto">Split: Auto (Smart)</option>
+        <option value="punct">Split: Commas & Semicolons</option>
+        <option value="lines">Split: Newlines Only</option>
+      </select>
+    </div>
+
+    <label class="lbl" for="ext-raw">Paste raw syllabus text</label>
+    <textarea id="ext-raw" class="inp" rows="6" placeholder="Paste syllabus here, e.g.&#10;Subject: Engineering Mathematics&#10;Unit 1: Matrices&#10;Rank of a matrix, Eigenvalues and eigenvectors, Cayley-Hamilton theorem...&#10;Unit 2: Differential Calculus&#10;Successive differentiation, Leibnitz theorem, Partial derivatives..."></textarea>
+
+    <div class="mode-tabs" id="ext-target-tabs">
+      <button type="button" class="${targetMode==='new'?'on':''}" data-tm="new">➕ Create New Subject</button>
+      <button type="button" class="${targetMode==='existing'?'on':''}" data-tm="existing" ${state.subjects.length?'':'disabled'}>📂 Add to Existing Subject</button>
+    </div>
+
+    <div id="ext-new-box" ${targetMode==='new'?'':'hidden'}>
+      <div class="row">
+        <div class="grow">
+          <label class="lbl" for="ext-sname" style="margin-top:4px">Subject name <small>(auto-detected)</small></label>
+          <input id="ext-sname" class="inp" maxlength="60" placeholder="e.g. Engineering Chemistry">
+        </div>
+        <div>
+          <label class="lbl" for="ext-exam" style="margin-top:4px">Exam date <small>(opt)</small></label>
+          <input id="ext-exam" class="inp" type="date">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span style="font-size:13px;font-weight:800">Emoji:</span>
+        <div class="picks" id="ext-emo">${EMOJIS.slice(0,10).map(e=>`<button type="button" class="pick ${e===chosenEmoji?'on':''}" style="width:34px;height:34px;font-size:16px" data-v="${e}">${e}</button>`).join('')}</div>
+      </div>
+    </div>
+
+    <div id="ext-ex-box" ${targetMode==='existing'?'':'hidden'}>
+      <div class="row">
+        <div class="grow">
+          <label class="lbl" for="ext-esel" style="margin-top:4px">Target subject</label>
+          <select id="ext-esel" class="inp">${state.subjects.map(s=>`<option value="${s.id}" ${s.id===(targetSubjId||state.active)?'selected':''}>${s.emoji} ${esc(s.name)}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label class="lbl" for="ext-emode" style="margin-top:4px">Action</label>
+          <select id="ext-emode" class="inp"><option value="replace">Replace empty/all units</option><option value="append">Append as new units</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="ext-sum" class="ext-summary"></div>
+    <div id="ext-prev" class="ext-prev"></div>
+
+    <div class="mactions">
+      <span class="grow"></span>
+      <button type="button" class="btn" id="ext-no">Cancel</button>
+      <button type="button" class="btn primary" id="ext-ok">✨ Import Extracted Syllabus</button>
+    </div>`,modal=>{
+    modal.classList.add('wide');
+    const rawEl=$('#ext-raw',modal),prevEl=$('#ext-prev',modal),sumEl=$('#ext-sum',modal),snameEl=$('#ext-sname',modal);
+
+    const paintPreview=()=>{
+      const totalT=parsed.units.reduce((a,u)=>a+u.topics.length,0);
+      if(!parsed.units.length){
+        sumEl.innerHTML='<span class="chip">Paste syllabus text above to preview extracted units & topics</span>';
+        prevEl.innerHTML='';
+        return;
+      }
+      sumEl.innerHTML=`<span class="chip green">✨ Detected ${parsed.units.length} unit${parsed.units.length===1?'':'s'}</span><span class="chip yellow">📌 ${totalT} topic${totalT===1?'':'s'}</span><span class="muted" style="font-size:12px">Edit unit names or click × to remove any topic before importing.</span>`;
+      prevEl.innerHTML=parsed.units.map((u,uiIdx)=>`<div class="ext-unit" data-ui="${uiIdx}">
+        <div class="ext-unit-h">
+          <span class="ubadge" style="width:30px;height:30px;font-size:14px;background:var(--yellow)">${uiIdx+1}</span>
+          <input type="text" class="ext-uname" data-ui="${uiIdx}" value="${esc(u.name)}" aria-label="Unit ${uiIdx+1} name">
+          <span class="chip" style="font-size:11px">${u.topics.length} topics</span>
+          <button type="button" class="icon ext-udel" data-ui="${uiIdx}" title="Remove unit">🗑️</button>
+        </div>
+        <div class="ext-chips">${u.topics.length?u.topics.map((tp,ti)=>`<span class="ext-chip"><span>${esc(tp)}</span><button type="button" class="ext-tdel" data-ui="${uiIdx}" data-ti="${ti}" aria-label="Remove topic">×</button></span>`).join(''):'<span class="muted" style="font-size:12px">No topics extracted in this unit</span>'}</div>
+      </div>`).join('');
+    };
+
+    const runParse=()=>{
+      parsed=parseSyllabusText(rawEl.value,splitMode);
+      if(!userEditedName&&parsed.subjectName){
+        snameEl.value=parsed.subjectName;
+        chosenEmoji=guessEmoji(parsed.subjectName);
+        $$('#ext-emo .pick',modal).forEach(b=>b.classList.toggle('on',b.dataset.v===chosenEmoji));
+      }
+      paintPreview();
+    };
+
+    rawEl.addEventListener('input',runParse);
+    snameEl.addEventListener('input',()=>{userEditedName=true;});
+    $('#ext-split',modal).addEventListener('change',e=>{splitMode=e.target.value;runParse();});
+    $('#ext-upload',modal).onclick=()=>$('#ext-file',modal).click();
+    $('#ext-file',modal).onchange=async e=>{
+      const f=e.target.files&&e.target.files[0];if(!f)return;
+      const txt=await extractTextFromUploadedFile(f);
+      if(txt){rawEl.value=txt;userEditedName=false;runParse();toast(`📄 Extracted text from ${f.name}`);}
+      e.target.value='';
+    };
+    $('#ext-sample',modal).onclick=()=>{
+      rawEl.value=SAMPLE_SYLLABUS_TEXT;
+      userEditedName=false;
+      runParse();
+    };
+    $('#ext-target-tabs',modal).addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b||b.disabled)return;
+      targetMode=b.dataset.tm;
+      $$('#ext-target-tabs button',modal).forEach(x=>x.classList.toggle('on',x===b));
+      $('#ext-new-box',modal).hidden=(targetMode!=='new');
+      $('#ext-ex-box',modal).hidden=(targetMode!=='existing');
+    });
+    $('#ext-emo',modal).addEventListener('click',e=>{
+      const b=e.target.closest('.pick');if(!b)return;
+      chosenEmoji=b.dataset.v;
+      $$('#ext-emo .pick',modal).forEach(x=>x.classList.toggle('on',x===b));
+    });
+    prevEl.addEventListener('input',e=>{
+      if(e.target.classList.contains('ext-uname')){
+        const idx=+e.target.dataset.ui;
+        if(parsed.units[idx])parsed.units[idx].name=e.target.value;
+      }
+    });
+    prevEl.addEventListener('click',e=>{
+      const td=e.target.closest('.ext-tdel');
+      if(td){
+        const uIdx=+td.dataset.ui,tIdx=+td.dataset.ti;
+        if(parsed.units[uIdx]){parsed.units[uIdx].topics.splice(tIdx,1);paintPreview();}
+        return;
+      }
+      const ud=e.target.closest('.ext-udel');
+      if(ud){
+        parsed.units.splice(+ud.dataset.ui,1);paintPreview();
+      }
+    });
+
+    $('#ext-no',modal).onclick=closeModal;
+    $('#ext-ok',modal).onclick=()=>{
+      if(!parsed.units.length){toast('Paste your syllabus text first!');rawEl.focus();return;}
+      const totalTopics=parsed.units.reduce((a,u)=>a+u.topics.length,0);
+      if(targetMode==='existing'){
+        const s=getSubject($('#ext-esel',modal).value);
+        if(!s){toast('Choose a subject');return;}
+        const emode=$('#ext-emode',modal).value;
+        const newUnits=parsed.units.map(u=>({id:uid(),name:u.name.trim()||'Unit',collapsed:false,revised:false,examReady:false,topics:u.topics.map(mkTopic)}));
+        if(emode==='replace'){
+          s.units=newUnits;
+          cleanRecall();
+        }else{
+          s.units.push(...newUnits);
+        }
+        state.active=s.id;ui.view='tracker';ui.ctFilter=null;
+        save();closeModal();checkBadges();render();window.scrollTo({top:0});
+        toast(`✨ Extracted ${newUnits.length} units & ${totalTopics} topics into ${s.name}!`);
+      }else{
+        const sname=(snameEl.value||'').trim()||'My Subject';
+        const exam=$('#ext-exam',modal).value||'';
+        const ns=makeSubject({name:sname,emoji:chosenEmoji,color:chosenColor,exam,units:parsed.units});
+        state.subjects.push(ns);state.active=ns.id;ui.view='tracker';ui.ctFilter=null;
+        save();closeModal();checkBadges();render();window.scrollTo({top:0});
+        confetti(120);
+        toast(`✨ Created "${sname}" with ${ns.units.length} units & ${totalTopics} topics!`);
+      }
+    };
+    paintPreview();
+  });
+}
+
 
 /* ---------- welcome / sign-in gate ---------- */
 const gate={tab:'in',checking:false,busy:false,manual:false,open:false,email:'',name:''};
@@ -1441,13 +3236,20 @@ function render(){
   $('#themebtn').textContent=theme()==='dark'?'☀️':'🌙';
   $$('.navbtn').forEach(b=>b.classList.toggle('on',b.dataset.view===ui.view));
   const m=$('#main');
-  m.innerHTML=ui.view==='dashboard'?vDash():ui.view==='tracker'?vTracker():ui.view==='recall'?vRecall():vFocus();
+  m.innerHTML=ui.view==='dashboard'?vDash():ui.view==='tracker'?vTracker():ui.view==='recall'?vRecall():ui.view==='calendar'?vCalendar():ui.view==='stats'?vStats():vFocus();
   if(ui.view==='tracker')applyFilter();
   const nDue=recallDueCount();$$('[data-recall-badge]').forEach(b=>{b.textContent=nDue;b.hidden=!nDue;});
   paintTimer();
   animate();
   if(ui.focusSel){const f=$(ui.focusSel);if(f)f.focus();ui.focusSel=null;}
   ui.pop=null;ui.popUnit=null;
+  if(window.twemoji){
+    try{
+      window.twemoji.parse(document.querySelector('header.top'),{folder:'svg',ext:'.svg'});
+      window.twemoji.parse(m,{folder:'svg',ext:'.svg'});
+      window.twemoji.parse(document.querySelector('nav.bottom-nav'),{folder:'svg',ext:'.svg'});
+    }catch(e){}
+  }
 }
 function applyFilter(){
   const q=ui.q.trim().toLowerCase();
@@ -1459,6 +3261,7 @@ function applyFilter(){
     if(ui.filter==='s1')show=(st===1);
     if(ui.filter==='s2')show=(st===2);
     if(ui.filter==='star')show=star;
+    if(ui.filter==='weak')show=(el.dataset.weak==='1');
     if(q&&!el.dataset.text.includes(q))show=false;
     el.classList.toggle('hide',!show);
   });
@@ -1474,6 +3277,7 @@ function toast(msg,undo){
   const sp=document.createElement('span');sp.textContent=msg;el.appendChild(sp);
   if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();el.remove();};el.appendChild(b);}
   $('#toasts').appendChild(el);
+  if(window.twemoji){try{window.twemoji.parse(el,{folder:'svg',ext:'.svg'});}catch(e){}}
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);},undo?5000:3000);
 }
 function openModal(html,mount){
@@ -1483,6 +3287,7 @@ function openModal(html,mount){
   ov.addEventListener('mousedown',e=>{if(e.target===ov)closeModal();});
   document.body.appendChild(ov);ui.modal=ov;
   const m=$('.modal',ov);if(mount)mount(m);
+  if(window.twemoji){try{window.twemoji.parse(ov,{folder:'svg',ext:'.svg'});}catch(e){}}
   setTimeout(()=>{const f=$('input:not([type=date]),textarea',ov);if(f)f.focus();},30);
   return m;
 }
@@ -1519,7 +3324,7 @@ window.addEventListener('resize',()=>{if(parts.length)sizeCv();});
 /* ---------- modals for subjects, auth & settings ---------- */
 function subjectModal(s){
   const edit=!!s;let emoji=s?s.emoji:EMOJIS[0],color=s?s.color:COLORS[0];
-  openModal(`<h3>${edit?'Edit subject':'New subject'}</h3>
+  openModal(`<h3>${edit?'Edit subject':'New subject'}</h3>${edit?'':'<div class="ext-drop" style="margin:6px 0 10px"><span style="font-size:13px;font-weight:700">Have your full syllabus text or PDF?</span><span class="grow"></span><button type="button" class="btn sm primary" id="m-auto">✨ Auto-Extract Units & Topics</button></div>'}
    <label class="lbl" for="m-name">Subject name</label>
    <input id="m-name" class="inp" maxlength="60" placeholder="e.g. Data Structures" value="${esc(s?s.name:'')}">
    <label class="lbl">Emoji</label>
@@ -1536,8 +3341,9 @@ function subjectModal(s){
     $('#m-emo',m).addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;emoji=b.dataset.v;$$('.pick',$('#m-emo',m)).forEach(x=>x.classList.toggle('on',x===b));});
     $('#m-col',m).addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;color=b.dataset.v;$$('.pick',$('#m-col',m)).forEach(x=>x.classList.toggle('on',x===b));});
     $('#m-cancel',m).onclick=closeModal;
+    if(!edit&&$('#m-auto',m))$('#m-auto',m).onclick=()=>{closeModal();autoExtractModal();};
     if(edit)$('#m-del',m).onclick=()=>{closeModal();confirmBox(`Delete "${s.name}" and all its units and topics?`,'Delete subject',()=>{
-      state.subjects=state.subjects.filter(x=>x.id!==s.id);cleanRecall();state.active=state.subjects[0]?state.subjects[0].id:null;save();render();toast('Subject deleted');});};
+      state.subjects=state.subjects.filter(x=>x.id!==s.id);state.exams=(state.exams||[]).filter(ex=>ex.s!==s.id);cleanRecall();state.active=state.subjects[0]?state.subjects[0].id:null;save();render();toast('Subject deleted');});};
     $('#m-ok',m).onclick=()=>{
       const name=$('#m-name',m).value.trim();
       if(!name){$('#m-name',m).focus();return;}
@@ -1637,7 +3443,7 @@ const actions={
   'sign-out'(){if(window.__authSignOut)window.__authSignOut();},
   'new-subject'(){subjectModal();},
   sample(){loadSamples();},
-  'pick-subject'(el){state.active=el.dataset.s;save();render();},
+  'pick-subject'(el){state.active=el.dataset.s;ui.ctFilter=null;save();render();},
   'open-subject'(el){state.active=el.dataset.s;ui.view='tracker';save();render();window.scrollTo({top:0});},
   goto(el){
     state.active=el.dataset.s;ui.view='tracker';
@@ -1652,7 +3458,7 @@ const actions={
   'edit-subject'(){subjectModal(activeSubject());},
   'toggle-unit'(el){const{u}=curUnit(el);u.collapsed=!u.collapsed;save();render();},
   'rename-unit'(el){const{u}=curUnit(el);askText({title:'Rename unit',label:'Unit name',value:u.name},v=>{u.name=v;save();render();});},
-  'add-unit'(){const s=activeSubject();s.units.push({id:uid(),name:'Unit '+(s.units.length+1),collapsed:false,topics:[]});save();render();toast('Unit added');},
+  'add-unit'(){const s=activeSubject();s.units.push({id:uid(),name:'Unit '+(s.units.length+1),collapsed:false,revised:false,examReady:false,topics:[]});save();render();toast('Unit added');},
   'del-unit'(el){
     const{s,u}=curUnit(el);
     const go=()=>{s.units=s.units.filter(x=>x.id!==u.id);cleanRecall();save();render();toast('Unit removed');};
@@ -1686,9 +3492,48 @@ const actions={
   'add-topic'(el){addTopicFrom($('.addinp',el.closest('.unit-b')));},
   bulk(el){
     const{u}=curUnit(el);
-    askText({title:'Bulk add topics',label:'Paste your syllabus list, one topic per line',multi:true,placeholder:'Binary trees\nTree traversals\nAVL trees',ok:'Add topics'},v=>{
-      const lines=v.split('\n').map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim()).filter(Boolean);
-      lines.forEach(l=>u.topics.push(mkTopic(l.slice(0,140))));u.collapsed=false;save();render();toast(`${lines.length} topic${lines.length!==1?'s':''} added`);
+    openModal(`<h3>Bulk add topics</h3>
+      <p class="muted" style="font-size:13px;margin:2px 0 8px">Each line becomes <b>1 topic</b> strictly when you press <b>Enter</b>. Long topic names stay on a single line and will never split into two topics.</p>
+      <label class="lbl" for="bulk-ta">Type or paste topics <small>(press Enter only for a new topic)</small></label>
+      <textarea id="bulk-ta" class="inp bulk-ta" rows="7" wrap="off" spellcheck="false" placeholder="Introduction to Fourier Series and Dirichlet Conditions (long topic stays on 1 line)\nPress Enter for Topic 2"></textarea>
+      <div class="row" style="margin-top:8px;justify-content:space-between">
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700"><input type="checkbox" id="bulk-wrap"> Soft-wrap display</label>
+        <button type="button" class="btn sm" id="bulk-join" title="If you pasted text from a PDF that broke one topic across lines, click to join lines that start with a lowercase letter">⚡ Fix PDF line-breaks</button>
+      </div>
+      <div class="bulk-prev" id="bulk-prev"><div class="bulk-prev-h">Live preview: 0 topics</div></div>
+      <div class="mactions"><span class="grow"></span><button type="button" class="btn" id="b-no">Cancel</button><button type="button" class="btn primary" id="b-ok">Add topics</button></div>`,m=>{
+      const ta=$('#bulk-ta',m),prev=$('#bulk-prev',m);
+      const parseLines=val=>val.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n')
+        .map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim())
+        .filter(Boolean);
+      const paintPrev=()=>{
+        const items=parseLines(ta.value);
+        prev.innerHTML=`<div class="bulk-prev-h">Live preview: ${items.length} topic${items.length===1?'':'s'} will be added</div>`
+          +items.map((txt,i)=>`<div class="bulk-item"><b>${i+1}.</b><span>${esc(txt)}</span></div>`).join('');
+      };
+      ta.addEventListener('input',paintPrev);
+      $('#bulk-wrap',m).addEventListener('change',e=>{
+        ta.classList.toggle('wrap-on',e.target.checked);
+        ta.setAttribute('wrap',e.target.checked?'soft':'off');
+      });
+      $('#bulk-join',m).onclick=()=>{
+        const raw=ta.value.replace(/\r\n/g,'\n').split('\n');
+        const out=[];
+        raw.forEach(line=>{
+          const tr=line.trim();if(!tr)return;
+          if(out.length&&/^[a-z(,&]/.test(tr)){out[out.length-1]+=' '+tr;}
+          else out.push(tr);
+        });
+        ta.value=out.join('\n');paintPrev();toast('Joined broken PDF lines');
+      };
+      $('#b-no',m).onclick=closeModal;
+      $('#b-ok',m).onclick=()=>{
+        const lines=parseLines(ta.value);
+        if(!lines.length){ta.focus();return;}
+        lines.forEach(l=>u.topics.push(mkTopic(l.slice(0,500))));
+        u.collapsed=false;save();closeModal();render();
+        toast(`${lines.length} topic${lines.length!==1?'s':''} added`);
+      };
     });
   },
   'mark-all'(el){
@@ -1705,12 +3550,32 @@ const actions={
     const{u}=curUnit(el);
     if(!u.topics.length){toast('Add topics to this unit first');return;}
     const prev=u.topics.map(t=>({id:t.id,status:t.status,done:t.done,doneAt:t.doneAt}));
+    const prevRev=u.revised;
     u.topics.forEach(t=>applyTopicStatus(t,2));
-    save();render();
-    toast(`🔄 "${u.name}" set to Revise it`,()=>{
+    u.revised=true;
+    save();render();checkBadges();
+    toast(`🔄 "${u.name}" set to Revise it (Unit marked Revised)`,()=>{
+      u.revised=prevRev;
       prev.forEach(p=>{const t=u.topics.find(x=>x.id===p.id);if(t){t.status=p.status;t.done=p.done;t.doneAt=p.doneAt;}});
       save();render();
     });
+  },
+  'toggle-revised'(el){
+    const{u}=curUnit(el);
+    u.revised=!u.revised;save();render();checkBadges();
+    toast(u.revised?`⚡ "${u.name}" marked Revised!`:`Unmarked Revised for "${u.name}"`);
+  },
+  'toggle-exam-ready'(el){
+    const{u}=curUnit(el);
+    if(!u.examReady&&uStats(u).pct<100){
+      toast('Complete 100% of topics in this unit first to mark it Exam Ready!');
+      return;
+    }
+    u.examReady=!u.examReady;
+    if(u.examReady)u.revised=true;
+    save();render();
+    if(u.examReady){confetti(140);toast(`👑 "${u.name}" is Exam Ready!`);}
+    checkBadges();
   },
   'relearn-unit'(el){
     const{u}=curUnit(el);
@@ -1728,7 +3593,7 @@ const actions={
     const allTopics=s.units.flatMap(u=>u.topics);
     if(!allTopics.length){toast('No topics in this subject yet');return;}
     const prev=allTopics.map(t=>({id:t.id,status:t.status,done:t.done,doneAt:t.doneAt}));
-    s.units.forEach(u=>{u.collapsed=false;u.topics.forEach(t=>applyTopicStatus(t,2));});
+    s.units.forEach(u=>{u.collapsed=false;if(u.topics.length)u.revised=true;u.topics.forEach(t=>applyTopicStatus(t,2));});
     save();render();
     toast(`📝 Exam mode: all ${allTopics.length} topics in "${s.name}" set to Revise it`,()=>{
       prev.forEach(p=>{
@@ -1785,7 +3650,107 @@ const actions={
     r.past=(r.past||[]).concat(Object.values(r.done));r.done={};r.start=dayKey(new Date());r.round=(r.round||1)+1;
     save();render();
     toast(`🧠 Round ${r.round} started. First recall tomorrow`,()=>{Object.assign(r,old);if(old.past===undefined)delete r.past;save();render();});
-  }
+  },
+  'recall-new-topic'(){recallAddModal('topic');},
+  'recall-add-topic'(el){
+    const tr=el.closest('.topic');const{s,u}=curUnit(tr);const t=u.topics.find(x=>x.id===tr.dataset.t);
+    if(t)addRecall(s,u,null,t);
+  },
+  'toggle-recall-notif'(){toggleRecallNotif();},
+  'test-recall-notif'(){
+    if(!notifSupported()){toast('Notifications not supported on this browser — use Phone Calendar (.ics)');return;}
+    if(Notification.permission!=='granted'){toggleRecallNotif();return;}
+    const due=recallItems().filter(isDue);
+    const sample=due.length?`Due now: ${due[0].t?due[0].t.text:due[0].u.name}`:'Your Active Recall reminders are working!';
+    fireWebNotification('🧠 SyllabusPal Test Notification',sample);
+    toast('🔔 Test notification sent!');
+  },
+  'export-recall-ics'(){exportRecallICS();},
+  // Calendar & Day Planner actions
+  'cal-prev'(){ui.calMonth--;if(ui.calMonth<0){ui.calMonth=11;ui.calYear--;}render();},
+  'cal-next'(){ui.calMonth++;if(ui.calMonth>11){ui.calMonth=0;ui.calYear++;}render();},
+  'cal-today'(){const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();ui.calSel=dayKey(n);render();},
+  'cal-pick'(el){ui.calSel=el.dataset.d;const d=new Date(ui.calSel+'T00:00:00');ui.calYear=d.getFullYear();ui.calMonth=d.getMonth();render();},
+  'plan-add'(el){addPlanModal(el.dataset.d||ui.calSel);},
+  'plan-toggle'(el){
+    const row=el.closest('.plan-row');const dk=row.dataset.d,pid=row.dataset.pid;
+    const arr=state.plan[dk];if(!arr)return;
+    const it=arr.find(x=>x.id===pid);if(!it)return;
+    it.done=!it.done;it.doneAt=it.done?Date.now():null;
+    if(it.done)state.stats.planDone=(state.stats.planDone||0)+1;
+    // Sync linked topic status with Tracker
+    if(it.type==='topic'&&it.t){
+      const f=findTopic(it.t);
+      if(f){
+        const bu=uStats(f.u).pct,bs=sStats(f.s).pct;
+        applyTopicStatus(f.t,it.done?3:0);
+        if(it.done)celebrate(f.s,f.u,bu,bs);
+      }
+    }
+    save();render();checkBadges();
+  },
+  'plan-del'(el){
+    const row=el.closest('.plan-row');const dk=row.dataset.d,pid=row.dataset.pid;
+    if(!state.plan[dk])return;
+    state.plan[dk]=state.plan[dk].filter(x=>x.id!==pid);
+    if(!state.plan[dk].length)delete state.plan[dk];
+    save();render();toast('Removed from day plan');
+  },
+  // CT & Exam actions
+  'exam-new'(el){examModal(null,el.dataset.s||null,el.dataset.d||null);},
+  'exam-edit'(el){const ex=(state.exams||[]).find(x=>x.id===el.dataset.ex);if(ex)examModal(ex);},
+  'study-ct'(el){
+    const ex=(state.exams||[]).find(x=>x.id===el.dataset.ex);if(!ex)return;
+    state.active=ex.s;ui.ctFilter=ex.id;ui.view='tracker';save();render();window.scrollTo({top:0});
+    toast(`🎯 CT Mode: showing ONLY syllabus for ${ex.title}`);
+  },
+  'clear-ct-mode'(){ui.ctFilter=null;render();},
+  // Weak topics & subjects actions
+  'toggle-weak-topic'(el){
+    const tr=el.closest('.topic');const{u}=curUnit(tr);const t=u.topics.find(x=>x.id===tr.dataset.t);
+    if(!t)return;
+    t.weak=!t.weak;save();render();
+    toast(t.weak?`⚠️ "${t.text}" marked as Weak topic`:`Unmarked "${t.text}" as weak`);
+  },
+  'toggle-weak-subject'(){
+    const s=activeSubject();if(!s)return;
+    s.weak=!s.weak;save();render();
+    toast(s.weak?`⚠️ "${s.name}" flagged as Weak subject`:`"${s.name}" removed from Weak subjects`);
+  },
+  'toggle-weak-subj-id'(el){
+    const s=getSubject(el.dataset.s);if(!s)return;
+    s.weak=!s.weak;save();render();
+    toast(s.weak?`⚠️ "${s.name}" pinned as Weak subject`:`"${s.name}" unpinned`);
+  },
+  'weak-filter'(el){ui.weakFilter=el.dataset.f;render();},
+  'stats-metric'(el){ui.statsMetric=el.dataset.m;render();},
+  'stats-range'(el){ui.statsRange=+el.dataset.r;render();},
+  'focus-subject'(el){
+    timer.subj=el.dataset.s||'';timer.topic='';ui.view='focus';render();window.scrollTo({top:0});
+  },
+  'weak-done'(el){
+    const s=getSubject(el.dataset.s),u=s&&s.units.find(x=>x.id===el.dataset.u),t=u&&u.topics.find(x=>x.id===el.dataset.t);
+    if(!t)return;
+    const prev={status:t.status,done:t.done,doneAt:t.doneAt,weak:t.weak};
+    const bu=uStats(u).pct,bs=sStats(s).pct;
+    applyTopicStatus(t,3);t.weak=false;
+    save();render();celebrate(s,u,bu,bs);checkBadges();
+    toast(`✅ Completed "${t.text}"!`,()=>{Object.assign(t,prev);save();render();});
+  },
+  'weak-recall'(el){
+    const s=getSubject(el.dataset.s),u=s&&s.units.find(x=>x.id===el.dataset.u),t=u&&u.topics.find(x=>x.id===el.dataset.t);
+    if(t)addRecall(s,u,null,t);
+  },
+  'weak-plan'(el){
+    const s=getSubject(el.dataset.s),u=s&&s.units.find(x=>x.id===el.dataset.u),t=u&&u.topics.find(x=>x.id===el.dataset.t);
+    if(!t)return;
+    const tk=dayKey(new Date());
+    if(!state.plan[tk])state.plan[tk]=[];
+    if(state.plan[tk].some(x=>x.t===t.id)){toast("Already in Today's Day Plan");return;}
+    state.plan[tk].push({id:uid(),type:'topic',s:s.id,u:u.id,t:t.id,text:t.text,sub:`${s.name} · ${u.name}`,done:!!t.done});
+    save();render();toast(`📅 Added "${t.text}" to Today's Day Plan!`);
+  },
+  'auto-extract'(el){autoExtractModal(el.dataset.s||null);}
 };
 
 /* Expose hooks for the Firebase module script */
@@ -1818,6 +3783,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='snd-vol')save();
   if(e.target.id==='snd-rep'){state.sound.repeat=+e.target.value;save();}
+  if(e.target.id==='rn-time'){state.recallNotif.time=e.target.value||'09:00';state.recallNotif.lastSent='';save();render();toast('⏰ Reminder time saved');}
+  if(e.target.id==='weak-subj-sel'){ui.weakSubj=e.target.value;render();}
   if(e.target.id==='f-subj'){timer.subj=e.target.value;timer.topic='';render();}
   if(e.target.id==='f-topic'){timer.topic=e.target.value;}
   if(e.target.id==='imp'){
@@ -1833,11 +3800,18 @@ document.addEventListener('change',e=>{
     rd.readAsText(f);
   }
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&timer.running)tick();});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    if(timer.running)tick();
+    checkRecallNotification(false);
+  }
+});
+setInterval(()=>checkRecallNotification(false),60000);
 
 checkBadges(true);
 render();
 startGate();
+setTimeout(()=>checkRecallNotification(false),2500);
 })();
 </script>
 
